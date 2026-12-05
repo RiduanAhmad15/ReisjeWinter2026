@@ -1,6 +1,6 @@
 name: Deploy to Cloudflare
 # Deploys the site on every push to main (and on demand from the Actions tab).
-# Needs one repository secret: CLOUDFLARE_API_TOKEN (the account ID is in wrangler.toml).
+# Needs one repository secret: CLOUDFARE_API_TOKEN_NEW5DEC26 (or CLOUDFLARE_API_TOKEN) (the account ID is in wrangler.toml).
 on:
   push:
     branches: [main]
@@ -23,6 +23,6 @@ jobs:
       - name: Deploy
         uses: cloudflare/wrangler-action@v3
         with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CLOUDFARE_API_TOKEN }}
+          apiToken: ${{ secrets.CLOUDFARE_API_TOKEN_NEW5DEC26 || secrets.CLOUDFLARE_API_TOKEN || secrets.CLOUDFARE_API_TOKEN }}
           wranglerVersion: '4'
           command: deploy
