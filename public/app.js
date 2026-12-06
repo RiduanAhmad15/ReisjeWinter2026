@@ -4,6 +4,8 @@ import { STAYS } from './data/stays.js';
 import { LEGS } from './data/transport.js';
 import { WINTER } from './data/winter.js';
 import { WALKS } from './data/walks.js';
+import { HISTORY } from './data/history.js';
+import { HALAL, HALAL_TIPS } from './data/halal.js';
 
 const view = document.getElementById('view');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -17,6 +19,7 @@ const dayLabel = (iso, opts = { weekday: 'short', day: 'numeric', month: 'short'
 const mapsUrl = q => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
 const dirUrl = q => 'https://www.google.com/maps/dir/?api=1&travelmode=transit&destination=' + encodeURIComponent(q);
 const cityName = c => CITIES[c]?.name || c;
+const cc = c => 'c-' + (CITIES[c]?.country || 'sg'); // country colour class
 // "Today" is judged on European time once we are travelling.
 const todayISO = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Amsterdam' });
 
@@ -60,7 +63,7 @@ const onPlan = id => DAYS.flatMap(d => d.stops.filter(s => s[2] === id).map(s =>
 
 function placeCard(p, { full = false } = {}) {
   const when = onPlan(p.id), q = `${p.name}, ${cityName(p.city)}`;
-  return `<article class="card place" id="p-${p.id}">
+  return `<article class="card place ${cc(p.city)}" id="p-${p.id}">
     ${photoBox(p)}
     <div class="kicker">${CITIES[p.city].flag} ${cityName(p.city)} · ${esc(p.cat)}${p.optional ? ' · <b class="badge opt">⭐ Optional</b>' : ''}</div>
     <h3>${full ? esc(p.name) : `<a href="#place/${p.id}">${esc(p.name)}</a>`}</h3>
@@ -78,7 +81,7 @@ function placeCard(p, { full = false } = {}) {
 function stayCard(s, { compact = false } = {}) {
   const notes = store.get('stayNotes', {})[s.id] || '', t = todayISO(), tonight = t >= s.in && t < s.out && !s.visit;
   const nights = Math.round((Date.parse(s.out) - Date.parse(s.in)) / 864e5);
-  return `<article class="card stay" id="s-${s.id}">
+  return `<article class="card stay ${cc(s.city)}" id="s-${s.id}">
     <div class="kicker">${CITIES[s.city].flag} ${cityName(s.city)} · ${s.visit ? 'Visit' : `${nights} night${nights > 1 ? 's' : ''}`}${tonight ? ' · <b class="badge">Tonight</b>' : ''}</div>
     <h3>${esc(s.name)}</h3>
     <p class="dates">${s.visit ? '' : `🛬 ${dayLabel(s.in)} → 🛫 ${dayLabel(s.out)}`}</p>
@@ -128,8 +131,8 @@ const walksWith = id => WALKS.filter(w => w.stops.some(s => s[0] === id));
 function walkCard(w, { full = false } = {}) {
   const legs = walkLegs(w), total = walkKm(w), q = w.stops.map(s => s[2]);
   const stopLink = s => s[0]?.startsWith('stay:') ? `#stay/${s[0].slice(5)}` : s[0] && placeById[s[0]] ? `#place/${s[0]}` : null;
-  return `<article class="card walk" id="w-${w.id}">
-    <div class="kicker">${CITIES[w.city].flag} ${cityName(w.city)} · ${w.optional ? '<b class="badge opt">⭐ Optional</b>' : w.days.map(d => dayLabel(d)).join(', ')}</div>
+  return `<article class="card walk ${cc(w.city)}" id="w-${w.id}">
+    <div class="kicker">${CITIES[w.city].flag} ${cityName(w.city)} · ${w.optional ? '<b class="badge opt">⭐ Optional</b>' : w.extra ? '<b class="badge opt">✨ Scenic extra</b>' : w.days.map(d => dayLabel(d)).join(', ')}</div>
     <h3>${full ? esc(w.title) : `<a href="#walks/${w.id}">${esc(w.title)}</a>`}</h3>
     <p class="walkstats"><span>🚶 about <b>${fmtKm(total)}</b></span><span>⏱️ about <b>${fmtMin(mins(total))}</b> walking</span><span>📍 ${w.stops.length} stops, all within ${fmtKm(walkSpan(w))} of the centre</span></p>
     <p>${esc(w.note)}</p>${w.optional ? `<p class="tip">⭐ ${esc(CITIES[w.city].fits)}</p>` : ''}
@@ -156,16 +159,17 @@ function renderWalks(id) {
 // ---------- Screens ----------
 function renderDays() {
   const t = todayISO();
-  const intro = t < TRIP.start ? `<p class="lead">Sixteen days, six cities, one family. Tap a day for its plan, places and travel.</p>` : '';
+  const intro = t < TRIP.start ? `<p class="lead">Sixteen days, three countries, one family. Tap a day for its plan, places, walks and travel.</p>` : '';
   view.innerHTML = `<h2>🗓️ Itinerary</h2>${intro}
+    <a class="card wxchip" href="#weather"><span>🌨️</span><div><b>Weather & snow check</b><small>Amsterdam · Leiden · Utrecht · Groningen · Brussels · Ghent · Cologne · Vienna</small></div><i>›</i></a>
     <div class="days">${DAYS.map(d => {
       const c = CITIES[d.city], st = d.stay && stayById[d.stay], first = d.stops.filter(s => s[0]).slice(0, 3);
-      return `<a class="card day ${d.date === t ? 'is-today' : ''} ${d.date < t ? 'is-past' : ''}" href="#day/${d.date}">
+      return `<a class="card day ${cc(d.city)} ${d.date === t ? 'is-today' : ''} ${d.date < t ? 'is-past' : ''}" href="#day/${d.date}">
         <div class="dhead"><div class="ddate"><b>${dayLabel(d.date, { day: 'numeric' })}</b><small>${dayLabel(d.date, { weekday: 'short' })}</small></div>
           <div><div class="kicker">${c.flag} ${c.name}${d.date === t ? ' · <b class="badge">Today</b>' : ''}</div><h3>${esc(d.title)}</h3></div></div>
         <ul class="peek">${first.map(s => `<li><time>${s[0]}</time>${esc(s[1])}</li>`).join('')}${d.stops.length > 3 ? `<li class="more">+${d.stops.length - 3} more</li>` : ''}</ul>
         ${st ? `<div class="sleep">🛏️ ${esc(st.name)}</div>` : ''}</a>`; }).join('')}</div>
-    <a class="card extras" href="#walks"><div class="kicker">⭐ Optional extras</div><h3>Den Haag · Delft · Zwolle · Gouda · Zaanse Schans</h3><p class="muted">Ideas to add if you have time, with walks and suggestions for the best day.</p></a>`;
+    <a class="card extras" href="#walks"><div class="kicker">⭐ Optional extras</div><h3>Bonn · Rotterdam · Eindhoven · Amersfoort · Gouda · Zaanse Schans · Vienna</h3><p class="muted">Ideas to add if you have time, plus scenic extra walks in Cologne, Brussels and Amsterdam.</p></a>`;
   const el = view.querySelector('.is-today'); if (el) el.scrollIntoView({ block: 'center' });
 }
 
@@ -181,8 +185,9 @@ function renderDay(date) {
     return `<li><time>${time || '•'}</time><div><p>${esc(text)}</p>${extra}</div></li>`;
   };
   view.innerHTML = `<div class="pager">${prev ? `<a href="#day/${prev.date}">‹ ${dayLabel(prev.date)}</a>` : '<span></span>'}<a href="#days">All days</a>${next ? `<a href="#day/${next.date}">${dayLabel(next.date)} ›</a>` : '<span></span>'}</div>
-    <section class="dayhero"><div class="kicker">${c.flag} ${c.name} · Day ${i + 1} of ${DAYS.length}</div><h2>${dayLabel(d.date, { weekday: 'long', day: 'numeric', month: 'long' })}</h2><p>${esc(d.title)}</p></section>
-    <ol class="timeline">${d.stops.map(stop).join('')}</ol>
+    <section class="dayhero ${cc(d.city)}"><div class="kicker">${c.flag} ${c.name} · Day ${i + 1} of ${DAYS.length}</div><h2>${dayLabel(d.date, { weekday: 'long', day: 'numeric', month: 'long' })}</h2><p>${esc(d.title)}</p></section>
+    <div class="chips daylinks">${HALAL.some(h => h.city === d.city) ? `<a class="chip" href="#halal/${d.city}">🥙 Halal food in ${c.name}</a>` : ''}${HISTORY.some(h => h.city === d.city) ? `<a class="chip" href="#history/${d.city}">📜 History of ${c.name}</a>` : ''}<a class="chip" href="#weather">🌨️ Weather</a></div>
+    <ol class="timeline ${cc(d.city)}">${d.stops.map(stop).join('')}</ol>
     ${walksFor(d.date).length ? `<h3 class="sec">🚶 Walking route${walksFor(d.date).length > 1 ? 's' : ''} for today</h3>${walksFor(d.date).map(w => walkCard(w)).join('')}` : ''}
     ${st ? `<h3 class="sec">🛏️ Sleeping tonight</h3>${stayCard(st, { compact: true })}` : ''}
     ${wn ? `<h3 class="sec">❄️ Winter notes for ${c.name}</h3><div class="card winter">${wn.items.map(([h, t]) => `<p><b>${h}</b><br>${esc(t)}</p>`).join('')}</div>` : ''}`;
@@ -260,20 +265,83 @@ function renderTransport(focus) {
   if (focus) document.getElementById('l-' + focus)?.scrollIntoView({ block: 'center' }) || view.querySelector(`[data-leg-form="${focus}"]`)?.scrollIntoView({ block: 'center' });
 }
 
-function renderWinter() {
-  view.innerHTML = `<h2>❄️ Winter notes</h2><p class="lead">Special winter attractions and seasonal tips, place by place.</p>
-    ${WINTER.map(w => `<section class="card winter"><div class="kicker">${w.city === 'general' ? '🧭 Whole trip' : CITIES[w.city].flag + ' ' + cityName(w.city) + ' · ' + w.visit}</div>
-      <h3>${w.city === 'general' ? 'Good to know everywhere' : cityName(w.city)}</h3>${w.items.map(([h, t]) => `<p><b>${h}</b><br>${esc(t)}</p>`).join('')}</section>`).join('')}`;
+// ---------- Weather & snow (Open-Meteo, free, no key) ----------
+const WX_PLACES = [['Amsterdam', 52.37, 4.90, 'nl'], ['Leiden', 52.16, 4.49, 'nl'], ['Utrecht', 52.09, 5.12, 'nl'], ['Groningen', 53.22, 6.57, 'nl'],
+  ['Brussels', 50.85, 4.35, 'be'], ['Ghent', 51.05, 3.72, 'be'], ['Cologne', 50.94, 6.96, 'de'], ['Vienna', 48.21, 16.37, 'at']];
+const WX = c => c === 0 ? ['☀️', 'Clear'] : c <= 2 ? ['⛅', 'Partly cloudy'] : c === 3 ? ['☁️', 'Overcast'] : c <= 48 ? ['🌫️', 'Fog']
+  : c <= 57 ? ['🌦️', 'Drizzle'] : c <= 67 ? ['🌧️', 'Rain'] : c <= 77 ? ['❄️', 'Snow'] : c <= 82 ? ['🌦️', 'Showers'] : c <= 86 ? ['🌨️', 'Snow showers'] : ['⛈️', 'Thunderstorm'];
+const isSnow = c => (c >= 71 && c <= 77) || c === 85 || c === 86;
+async function loadWeather() {
+  const q = (i) => WX_PLACES.map(p => p[i]).join(',');
+  const u = `https://api.open-meteo.com/v1/forecast?latitude=${q(1)}&longitude=${q(2)}&current=temperature_2m,apparent_temperature,weather_code,snowfall,wind_speed_10m&hourly=snow_depth&forecast_hours=1&daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum,precipitation_probability_max&forecast_days=3&timezone=auto`;
+  const r = await fetch(u); if (!r.ok) throw new Error('weather ' + r.status);
+  let d = await r.json(); if (!Array.isArray(d)) d = [d];
+  const data = { at: Date.now(), places: d.map((x, i) => ({ name: WX_PLACES[i][0], country: WX_PLACES[i][3], cur: x.current, depth: x.hourly?.snow_depth?.[0] ?? 0, daily: x.daily })) };
+  store.set('wx', data); return data;
+}
+function wxCards(data) {
+  return data.places.map(p => {
+    const c = p.cur, [ic, label] = WX(c.weather_code), next = (p.daily.snowfall_sum || []).reduce((a, b) => a + (b || 0), 0), depth = Math.round((p.depth || 0) * 100);
+    const snowNow = c.snowfall > 0 || isSnow(c.weather_code);
+    const verdict = snowNow ? '❄️ Snowing now' : depth > 0 ? `☃️ ${depth} cm snow on the ground` : next >= 0.5 ? `🌨️ Snow likely: about ${next.toFixed(1)} cm in 3 days` : '🚫 No snow expected';
+    return `<article class="card wx c-${p.country}"><div class="wxtop"><span class="wxicon">${ic}</span><div><h3>${p.name}</h3><small>${label} · feels ${Math.round(c.apparent_temperature)}° · wind ${Math.round(c.wind_speed_10m)} km/h</small></div><b class="wxtemp">${Math.round(c.temperature_2m)}°</b></div>
+      <p class="snow-verdict ${snowNow || depth > 0 || next >= 0.5 ? 'yes' : ''}">${verdict}</p>
+      <div class="wxdays">${p.daily.time.map((t, i) => `<div><small>${i ? dayLabel(t, { weekday: 'short' }) : 'Today'}</small><span>${WX(p.daily.weather_code[i])[0]}</span><b>${Math.round(p.daily.temperature_2m_max[i])}° / ${Math.round(p.daily.temperature_2m_min[i])}°</b><small>${p.daily.snowfall_sum[i] > 0 ? '❄️ ' + p.daily.snowfall_sum[i].toFixed(1) + ' cm' : '💧 ' + (p.daily.precipitation_probability_max[i] ?? 0) + '%'}</small></div>`).join('')}</div></article>`;
+  }).join('');
+}
+async function renderWeather(refresh = false) {
+  const cached = store.get('wx', null), fresh = cached && Date.now() - cached.at < 30 * 60e3;
+  const shell = (body, note) => `<h2>🌨️ Weather & snow check</h2><p class="lead">Current weather and snow for the main places. ${note}</p>
+    <div class="actions top"><button class="btn" data-wx-refresh>🔄 Refresh now</button></div><div class="grid-cards">${body}</div>
+    <h2 class="sec2">❄️ Winter notes</h2><p class="lead">Special winter attractions and seasonal tips, place by place.</p>
+    ${WINTER.map(w => `<section class="card winter ${w.city === 'general' ? '' : cc(w.city)}"><div class="kicker">${w.city === 'general' ? '🧭 Whole trip' : CITIES[w.city].flag + ' ' + cityName(w.city) + ' · ' + w.visit}</div>
+      <h3>${w.city === 'general' ? 'Good to know everywhere' : cityName(w.city)}</h3>${w.items.map(([h, t]) => `<p><b>${h}</b><br>${esc(t)}</p>`).join('')}</section>`).join('')}
+    <p class="muted small">Weather data: Open-Meteo.com (free, updated hourly). Snow depth is a model estimate.</p>`;
+  const wire = () => { const b = view.querySelector('[data-wx-refresh]'); if (b) b.onclick = () => renderWeather(true); };
+  const when = t => new Date(t).toLocaleString('en-GB', { weekday: 'short', hour: '2-digit', minute: '2-digit' });
+  if (cached && !refresh) { view.innerHTML = shell(wxCards(cached), `Last updated ${when(cached.at)} (your phone’s time).`); wire(); if (fresh) return; }
+  else view.innerHTML = shell('<p class="muted">Loading the latest weather…</p>', ''), wire();
+  try { const d = await loadWeather(); if (location.hash.startsWith('#weather')) { view.innerHTML = shell(wxCards(d), `Last updated ${when(d.at)} (your phone’s time).`); wire(); if (refresh) toast('Weather updated'); } }
+  catch { if (!cached) { view.innerHTML = shell('<p class="card">Could not reach the weather service. Check your connection and tap Refresh.</p>', ''); wire(); } else toast('Offline: showing the last saved weather'); }
+}
+
+// ---------- History ----------
+function renderHistory(city) {
+  if (city) {
+    const h = HISTORY.find(x => x.city === city); if (!h) return renderHistory();
+    const ps = PLACES.filter(p => p.city === city);
+    view.innerHTML = `<div class="pager"><a href="javascript:history.back()">‹ Back</a><a href="#history">All cities</a><span></span></div>
+      <section class="card hist ${cc(city)}"><div class="kicker">${CITIES[city].flag} ${cityName(city)}${CITIES[city].optional ? ' · <b class="badge opt">⭐ Optional</b>' : ''}</div><h2>${esc(h.title)}</h2><p>${esc(h.intro)}</p>
+        <ol class="tl">${h.timeline.map(([y, t]) => `<li><b>${esc(y)}</b><span>${esc(t)}</span></li>`).join('')}</ol>
+        <p class="tip">💡 ${esc(h.fact)}</p></section>
+      ${ps.length ? `<h3 class="sec">📍 Places to visit in ${cityName(city)}</h3><div class="grid-cards">${ps.map(p => placeCard(p)).join('')}</div>` : ''}
+      ${HALAL.some(x => x.city === city) ? `<div class="chips"><a class="chip" href="#halal/${city}">🥙 Halal food in ${cityName(city)}</a></div>` : ''}`;
+    wirePhotos(); return;
+  }
+  view.innerHTML = `<h2>📜 City histories</h2><p class="lead">The story of each main city in a few minutes, with key dates and the places to see.</p>
+    <div class="grid-cards">${HISTORY.map(h => `<a class="card hist ${cc(h.city)}" href="#history/${h.city}"><div class="kicker">${CITIES[h.city].flag} ${cityName(h.city)}${CITIES[h.city].optional ? ' · ⭐ Optional' : ''}</div><h3>${esc(h.title)}</h3><p class="muted">${esc(h.intro.split('. ')[0])}.</p><small class="more">${h.timeline.length} key dates · ${PLACES.filter(p => p.city === h.city).length} places ›</small></a>`).join('')}</div>`;
+}
+
+// ---------- Halal ----------
+function renderHalal(city) {
+  const list = city ? HALAL.filter(h => h.city === city) : HALAL;
+  view.innerHTML = `<h2>🥙 Halal & halal-friendly food</h2><p class="lead">Places near your route, from Zabihah listings and city guides. Always confirm on the spot.</p>
+    <div class="chips"><a class="chip ${city ? '' : 'on'}" href="#halal">All</a>${HALAL.map(h => `<a class="chip ${city === h.city ? 'on' : ''}" href="#halal/${h.city}">${CITIES[h.city].flag} ${cityName(h.city)}</a>`).join('')}</div>
+    ${city ? '' : `<details class="card tips" open><summary>💡 Tips for eating halal on this trip</summary>${HALAL_TIPS.map(([h, t]) => `<p><b>${h}</b><br>${esc(t)}</p>`).join('')}</details>`}
+    ${list.map(h => `<section class="card halal ${cc(h.city)}"><div class="kicker">${CITIES[h.city].flag} ${cityName(h.city)}${CITIES[h.city].optional ? ' · ⭐ Optional' : ''}</div><h3>${cityName(h.city)}</h3><p class="muted">${esc(h.intro)}</p>
+      ${h.places.map(([n, cu, ad, st, note]) => `<div class="hp"><div><b>${esc(n)}</b> <small>${esc(cu)}</small><br><small>📍 ${esc(ad)}</small><br><span class="hstat ${st.includes('✅') ? 'ok' : ''}">${esc(st)}</span>${note ? `<p>${esc(note)}</p>` : ''}</div>
+        <a class="btn small" href="${mapsUrl(n + ', ' + ad)}" target="_blank" rel="noopener">🗺️</a></div>`).join('') || ''}</section>`).join('')}
+    <p class="muted small">Sources: Zabihah.com listings, city tourism sites and restaurant pages, checked December 2026. Status labels repeat what each listing says.</p>`;
 }
 
 function toast(msg) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.append(t); setTimeout(() => t.remove(), 2200); }
 
 function route() {
   const [tab, arg] = (location.hash.slice(1) || 'days').split('/');
-  const nav = { days: 'days', day: 'days', places: 'places', place: 'places', stay: 'stay', transport: 'transport', winter: 'winter', walks: 'walks' }[tab] || 'days';
+  const nav = { days: 'days', day: 'days', places: 'places', place: 'places', stay: 'stay', transport: 'transport', winter: 'weather', weather: 'weather', walks: 'walks', history: 'history', halal: 'halal' }[tab] || 'days';
   document.querySelectorAll('.tabs a').forEach(a => a.classList.toggle('on', a.dataset.tab === nav));
-  ({ day: () => renderDay(arg), places: renderPlaces, place: () => renderPlace(arg), stay: () => renderStay(arg), transport: () => renderTransport(arg), winter: renderWinter, walks: () => renderWalks(arg) }[tab] || renderDays)();
-  if (tab !== 'days' && !arg) scrollTo(0, 0); else if (tab === 'day' || tab === 'place' || tab === 'walks') scrollTo(0, 0);
+  ({ day: () => renderDay(arg), places: renderPlaces, place: () => renderPlace(arg), stay: () => renderStay(arg), transport: () => renderTransport(arg), winter: () => renderWeather(), weather: () => renderWeather(), walks: () => renderWalks(arg), history: () => renderHistory(arg), halal: () => renderHalal(arg) }[tab] || renderDays)();
+  if (tab !== 'days' && !arg) scrollTo(0, 0); else scrollTo(0, 0);
   todayChip();
 }
 addEventListener('hashchange', route);

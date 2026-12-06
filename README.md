@@ -3,9 +3,17 @@
 A phone-friendly travel app for the RIDZQ family trip, Winter Europe, 16–31 December 2026:
 Frankfurt → Cologne → Utrecht → Brussels (Ghent day trip) → Amsterdam → Groningen → Leiden → Amsterdam.
 
+## What's new in v2.0
+- **Itinerary squeezes:** Aachen & Monschau Christmas day trip (19 Dec), Den Haag day trip with Scheveningen sunset (21 Dec), Christmas Day in Delft (25 Dec), café stop in Zwolle on the way to Groningen (26 Dec), plus Sablon (22 Dec), Winter Paradise at RAI (27 Dec) and Reguliersgracht's seven bridges (29 Dec).
+- **More places:** 140 cards — new Cologne (Groß St. Martin, KölnTriangle, Chocolate Museum, Rheinauhafen), Amsterdam (A'DAM Lookout, free ferry & Eye, Reguliersgracht, Nieuwmarkt, Winter Paradise), Brussels (Sablon, Place Poelaert, Atomium, Cinquantenaire, comic murals), Aachen, Monschau, Delft's Oostpoort, and optional Bonn, Rotterdam, Eindhoven, Amersfoort and Vienna.
+- **History tab:** 13 city histories with timelines and their place cards.
+- **Halal tab:** 42 halal / halal-friendly places across 16 cities, with tips.
+- **Weather tab:** live weather and snow check (Open-Meteo) for Amsterdam, Leiden, Utrecht, Groningen, Brussels, Ghent, Cologne and Vienna, plus the winter notes.
+- **New look:** snowy white with pastel country colours (Netherlands orange, Germany red, Belgium yellow) and a compact navigation bar.
+
 ## Tabs
 - **Days**: one card per day; tap for the full timeline, linked place cards, tonight's hotel, the train for that day and the city's winter notes.
-- **Places**: 99 place cards (81 on the plan + 18 optional) with a small reference photo (loaded from Wikipedia), what it is, where it is, how to get there from the hotel, what to do, a tip, and Map / Directions buttons. Filter by city or search.
+- **Places**: 140 place cards (117 on the plan or scenic extras + 23 optional) with a small reference photo (loaded from Wikipedia), what it is, where it is, how to get there from the hotel, what to do, a tip, and Map / Directions buttons. Filter by city or search.
 - **Walks**: a suggested walking route for each area (all compact, a few km), with an embedded Google map of the route, numbered stops, distances and walking times, step-by-step links between stops, and an “Open walking route in Google Maps” button. Each day links to its walk. Edit routes in `public/data/walks.js`.
 - **Optional extras**: Den Haag, Delft, Zwolle, Gouda and Zaanse Schans place cards and walks, each with the day it could fit (Places → ⭐ Optional extras, and Walks → Optional day trips).
 - **Stay**: the 7 hotels plus the DeVink visit in Leiden, with dates, address, check-in times, nearest station and how to arrive. A notes box per stay (booking ref etc.) is saved on the phone.
@@ -20,6 +28,8 @@ Everything lives in `public/data/`:
 - `transport.js` – planned journeys (edit here to update the plan for everyone)
 - `winter.js` – winter notes
 - `walks.js` – walking routes
+- `history.js` – city histories
+- `halal.js` – halal food listings
 
 Push to `main` and the site redeploys automatically.
 

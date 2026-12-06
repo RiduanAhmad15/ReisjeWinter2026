@@ -10,6 +10,16 @@ export const WINTER = [
     ['🎅 Nikolausdorf (Rudolfplatz)', 'Until 23 Dec 2026, by the Hahnentor city gate.'],
     ['⛸️ Heinzels Wintermärchen', 'Alter Markt 23 Nov – 23 Dec; Heumarkt with the big ice rink from 23 Nov into early January (sources give 4 or 10 Jan 2027). Closed 24–25 Dec.'],
     ['⛪ Cathedral tower', 'Can close in storms, snow or ice: have Museum Ludwig as the backup.']] },
+  { city: 'aachen', visit: '19 Dec', items: [
+    ['🎄 Aachen Christmas Market (53rd edition)', '20 Nov – 23 Dec 2026, daily 11:00–21:00 around the cathedral and Town Hall, 120+ stalls. Try Aachener Printen gingerbread.']] },
+  { city: 'monschau', visit: '19 Dec', items: [
+    ['🎄 Monschau Christmas Market', 'Advent weekends only. 2026: 27–29 Nov, 4–6, 11–13 and 18–20 Dec; Fri & Sat 11:00–21:00, Sun 11:00–20:00. Your Saturday 19 Dec visit is on the last weekend.'],
+    ['🧊 Eifel cold', 'Monschau is in the Eifel hills, often colder and snowier than Cologne: extra layers and grippy shoes.']] },
+  { city: 'denhaag', visit: '21 Dec', items: [
+    ['🖼️ Mauritshuis', 'Mondays 13:00–18:00 (other days from 10:00); €4 entry from 16:00. Closed 25 Dec.'],
+    ['🌊 Scheveningen', 'The beach and pier are icy-windy in December but beautiful at sunset (about 16:30).']] },
+  { city: 'delft', visit: '25 Dec', items: [
+    ['🎄 Christmas Day', 'Royal Delft (closed 25 & 26 Dec) and the Vermeer Centrum (closed 25 Dec) are shut; enjoy the canals, the Markt and the Oostpoort gate from outside. Book lunch.']] },
   { city: 'utrecht', visit: '20–22 Dec', items: [
     ['⛸️ U on Ice, Jaarbeursplein', 'A free covered ice rink and winter village beside Utrecht Centraal. The 2026 dates were not yet confirmed (2025 ran 8–26 Dec): check uonice.nl before 21 Dec.'],
     ['🗼 Dom Tower', 'Guided climbs only, 465 steps; book ahead. Tours may be cancelled in storms.'],
@@ -24,7 +34,9 @@ export const WINTER = [
   { city: 'amsterdam', visit: '24–26 & 27–30 Dec', items: [
     ['💡 Amsterdam Light Festival (15th edition)', '26 Nov 2026 – 17 Jan 2027, new route. Lights on 16:30–23:00 daily; 31 Dec until 21:00. Walk free, or book a heated canal cruise.'],
     ['🎄 Christmas Eve & Christmas Day', 'Shops close early on 24 Dec and many are closed on 25 Dec. Reserve Christmas Eve dinner and Christmas lunch well ahead. The suites have kitchens as a backup.'],
-    ['🎟️ Book ahead', 'Anne Frank House (online only), Rijksmuseum and Van Gogh Museum sell out over Christmas week.']] },
+    ['🎟️ Book ahead', 'Anne Frank House (online only), Rijksmuseum and Van Gogh Museum sell out over Christmas week.'],
+    ['⛸️ Amsterdam Winter Paradise (RAI)', 'Big indoor/outdoor winter event right next to nhow RAI, mid-Dec 2026 to 2 Jan 2027, about 09:00–23:00; timed tickets, card only.'],
+    ['🎄 Museumplein Christmas village', 'Listed for 3–27 Dec 2026 (check the official site).']] },
   { city: 'groningen', visit: '26–27 Dec', items: [
     ['🎡 Winterstad Groningen', '27 Nov 2026 – 3 Jan 2027 on the Grote Markt, daily 10:00–22:00 (ice rink from 11:00). Part of the city’s Wintergoud season.'],
     ['🍩 Oliebollen', 'Dutch New Year doughnuts appear everywhere from late December: buy them warm.']] },

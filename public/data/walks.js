@@ -22,7 +22,7 @@ export const WALKS = [
       ['altermarkt', 'Alter Markt', 'Alter Markt, Köln', 50.9384, 6.9597],
       ['engel', 'Markt der Engel (Neumarkt)', 'Neumarkt, Köln', 50.9357, 6.9476],
       ['stay:cologne', 'Back to the hotel', 'NH Collection Köln Mediapark, Im Mediapark 8b, Köln', 50.9483, 6.9445]] },
-  { id: 'cgn-rhine', city: 'cologne', days: ['2026-12-19'], title: 'Museum, Rhine, Belgian Quarter & Heinzels',
+  { id: 'cgn-rhine', city: 'cologne', days: [], extra: true, title: 'Museum, Rhine, Belgian Quarter & Heinzels',
     note: 'A longer day loop. Use U-Bahn 12/15 between the Ring stops if it gets cold or late.',
     stops: [
       ['ludwig', 'Museum Ludwig / cathedral tower', 'Museum Ludwig, Köln', 50.9408, 6.9606],
@@ -40,8 +40,8 @@ export const WALKS = [
       ['pandhof', 'Domplein & Pandhof', 'Pandhof Domkerk, Utrecht', 52.0903, 5.1230],
       ['nieuwegracht', 'Nieuwegracht', 'Nieuwegracht, Utrecht', 52.0890, 5.1240],
       ['stay:utrecht', 'Back to the hotel', 'Crowne Plaza Utrecht Central Station, Catharijne Esplanade 13, Utrecht', 52.0913, 5.1130]] },
-  { id: 'utr-museums', city: 'utrecht', days: ['2026-12-21'], title: 'Museums, shops & the ice rink',
-    note: 'DOMunder and Speelklok in the morning, a stroll south to the Centraal Museum, then back through the shops to U on Ice.',
+  { id: 'utr-museums', city: 'utrecht', days: [], extra: true, title: 'Museums, shops & the ice rink',
+    note: 'Now an extra (21 Dec became the Den Haag day, and several Utrecht museums close on Mondays). DOMunder and Speelklok in the morning, a stroll south to the Centraal Museum, then back through the shops to U on Ice.',
     stops: [
       ['domunder', 'DOMunder', 'DOMunder, Domplein 4, Utrecht', 52.0911, 5.1222],
       ['speelklok', 'Museum Speelklok', 'Museum Speelklok, Steenweg 6, Utrecht', 52.0921, 5.1197],
@@ -74,7 +74,7 @@ export const WALKS = [
       ['kalverstraat', 'Kalverstraat', 'Kalverstraat, Amsterdam', 52.3700, 4.8916],
       ['ninestreets', 'Nine Streets', 'De 9 Straatjes, Amsterdam', 52.3715, 4.8840],
       ['lightfest', 'Light Festival (Amstel / Magere Brug)', 'Magere Brug, Amsterdam', 52.3634, 4.9023]] },
-  { id: 'ams-xmas', city: 'amsterdam', days: ['2026-12-25'], title: 'Christmas Day: park, museums & canals',
+  { id: 'ams-xmas', city: 'amsterdam', days: [], extra: true, title: 'Scenic extra: Vondelpark, Museumplein & canals',
     note: 'The longest walk of the trip (about 7 km). Hop on a tram any time if the cold bites.',
     stops: [
       ['vondelpark', 'Vondelpark', 'Vondelpark, Amsterdam', 52.3580, 4.8686],
@@ -114,7 +114,7 @@ export const WALKS = [
       ['leidenold', 'Breestraat & Haarlemmerstraat shops', 'Haarlemmerstraat, Leiden', 52.1595, 4.4895],
       [null, 'Back to Leiden Centraal', 'Leiden Centraal', 52.1660, 4.4818]] },
   // ---------- Optional extras ----------
-  { id: 'denhaag', city: 'denhaag', days: [], optional: true, title: 'Den Haag: parliament, Vermeer & Peace Palace',
+  { id: 'denhaag', city: 'denhaag', days: ['2026-12-21'], title: 'Den Haag: parliament, Vermeer & Peace Palace',
     note: 'A walk through the government quarter from Den Haag Centraal. For Madurodam or the Scheveningen beach take tram 9 or 1 afterwards.',
     stops: [
       [null, 'Den Haag Centraal', 'Den Haag Centraal', 52.0808, 4.3245],
@@ -122,16 +122,16 @@ export const WALKS = [
       ['mauritshuis', 'Mauritshuis', 'Mauritshuis, Den Haag', 52.0804, 4.3143],
       [null, 'Noordeinde Palace', 'Paleis Noordeinde, Den Haag', 52.0820, 4.3065],
       ['peacepalace', 'Peace Palace', 'Vredespaleis, Den Haag', 52.0865, 4.2955]] },
-  { id: 'delft', city: 'delft', days: [], optional: true, title: 'Delft: churches, Vermeer & Delft Blue',
-    note: 'A loop from Delft station round the old town to the Royal Delft factory.',
+  { id: 'delft', city: 'delft', days: ['2026-12-25'], title: 'Delft: churches, Vermeer & Delft Blue',
+    note: 'A loop from Delft station through the old town to the Oostpoort gate. On 25 Dec museums and churches are closed, so this walk is all outdoors.',
     stops: [
       [null, 'Delft station', 'Station Delft', 52.0067, 4.3563],
       ['oudekerk', 'Oude Kerk', 'Oude Kerk, Delft', 52.0128, 4.3555],
       ['vermeer', 'Vermeer Centrum', 'Vermeer Centrum Delft', 52.0113, 4.3567],
       ['delftmarkt', 'Markt & Nieuwe Kerk', 'Nieuwe Kerk, Delft', 52.0123, 4.3609],
-      ['royaldelft', 'Royal Delft', 'Royal Delft, Rotterdamseweg 196, Delft', 52.0028, 4.3653],
+      ['oostpoort', 'Oostpoort city gate', 'Oostpoort, Delft', 52.0084, 4.3657],
       [null, 'Back to Delft station', 'Station Delft', 52.0067, 4.3563]] },
-  { id: 'zwolle', city: 'zwolle', days: [], optional: true, title: 'Zwolle: Hanseatic old town stopover',
+  { id: 'zwolle', city: 'zwolle', days: ['2026-12-26'], title: 'Zwolle: Hanseatic old town stopover',
     note: 'A short loop between trains on the way to or from Groningen.',
     stops: [
       [null, 'Zwolle station', 'Station Zwolle', 52.5048, 6.0916],
@@ -155,5 +155,61 @@ export const WALKS = [
       ['zaansmuseum', 'Zaans Museum', 'Zaans Museum, Zaandam', 52.4706, 4.8189],
       ['clogs', 'Clog workshop & cheese farm', 'Zaanse Schans klompenmakerij', 52.4741, 4.8195],
       ['zaanseschans', 'Windmills on the Kalverringdijk', 'Kalverringdijk, Zaandam', 52.4746, 4.8166],
-      [null, 'Back to the station', 'Station Zaandijk Zaanse Schans', 52.4641, 4.8150]] }
+      [null, 'Back to the station', 'Station Zaandijk Zaanse Schans', 52.4641, 4.8150]] },
+  // ---------- v2.0 additions ----------
+  { id: 'monschau', city: 'monschau', days: ['2026-12-19'], title: 'Monschau: half-timbered houses & Christmas market',
+    note: 'A short loop from the bus stop through the old town along the Rur, up towards the castle view and back.',
+    stops: [
+      [null, 'Monschau Altstadt bus stop', 'Monschau Altstadt Bushaltestelle', 50.5560, 6.2420],
+      ['monschaumarket', 'Markt & Christmas market', 'Markt, Monschau', 50.5548, 6.2403],
+      ['senfmuehle', 'Red House', 'Rotes Haus Monschau', 50.5547, 6.2412],
+      ['monschauburg', 'Castle viewpoint', 'Burg Monschau', 50.5555, 6.2372],
+      ['senfmuehle', 'Mustard mill (Senfmühle)', 'Historische Senfmühle Monschau', 50.5529, 6.2383],
+      [null, 'Back to the bus stop', 'Monschau Altstadt Bushaltestelle', 50.5560, 6.2420]] },
+  { id: 'aachen', city: 'aachen', days: ['2026-12-19'], title: 'Aachen: Charlemagne’s city & Christmas market',
+    note: 'From the bus back from Monschau to the cathedral, treasury and market lanes, then down to the station.',
+    stops: [
+      [null, 'Aachen Bushof', 'Aachen Bushof', 50.7779, 6.0915],
+      ['printen', 'Elisenbrunnen', 'Elisenbrunnen Aachen', 50.7741, 6.0868],
+      ['aachendom', 'Aachen Cathedral', 'Aachener Dom', 50.7746, 6.0839],
+      ['domschatz', 'Cathedral Treasury', 'Domschatzkammer Aachen', 50.7742, 6.0832],
+      ['aachenrathaus', 'Town Hall & Markt', 'Aachener Rathaus', 50.7763, 6.0838],
+      ['aachenmarket', 'Christmas market lanes (Münsterplatz)', 'Münsterplatz Aachen', 50.7752, 6.0849],
+      [null, 'Aachen Hbf', 'Aachen Hbf', 50.7678, 6.0911]] },
+  { id: 'cgn-river', city: 'cologne', days: [], extra: true, title: 'Scenic extra: Rhine harbour & Chocolate Museum',
+    note: 'If you have a free hour or two: south along the Rhine past Groß St. Martin to the Chocolate Museum and the Crane Houses.',
+    stops: [
+      ['koelnerdom', 'Cologne Cathedral', 'Kölner Dom, Köln', 50.9413, 6.9583],
+      ['grossmartin', 'Groß St. Martin & Fischmarkt', 'Groß St. Martin, Köln', 50.9385, 6.9620],
+      ['rhinepromenade', 'Rhine promenade', 'Frankenwerft, Köln', 50.9372, 6.9636],
+      ['schokomuseum', 'Chocolate Museum', 'Schokoladenmuseum Köln', 50.9322, 6.9645],
+      ['rheinauhafen', 'Crane Houses (Kranhäuser)', 'Kranhaus 1, Köln', 50.9285, 6.9672]] },
+  { id: 'bru-upper', city: 'brussels', days: [], extra: true, title: 'Scenic extra: Sablon, Poelaert & the Royal quarter',
+    note: 'The upper town: chocolatiers, a big view and the Royal Palace, ending at Mont des Arts.',
+    stops: [
+      ['sablon', 'Grand Sablon', 'Place du Grand Sablon, Brussels', 50.8405, 4.3557],
+      ['poelaert', 'Place Poelaert view', 'Place Poelaert, Brussels', 50.8370, 4.3517],
+      [null, 'Royal Palace & Parc de Bruxelles', 'Palais Royal de Bruxelles', 50.8418, 4.3621],
+      ['montdesarts', 'Mont des Arts', 'Mont des Arts, Brussels', 50.8443, 4.3571]] },
+  { id: 'ams-noord', city: 'amsterdam', days: [], extra: true, title: 'Scenic extra: ferry, A’DAM Lookout & Nieuwmarkt',
+    note: 'Free ferry across the IJ to the lookout tower at sunset, back over the water and to the old Waag gate.',
+    stops: [
+      [null, 'Amsterdam Centraal (IJ side)', 'Amsterdam Centraal', 52.3791, 4.9003],
+      ['adamlookout', 'A’DAM Lookout', 'A\'DAM Lookout', 52.3842, 4.9022],
+      ['noordferry', 'Eye Film Museum', 'Eye Filmmuseum', 52.3843, 4.9006],
+      ['nieuwmarkt', 'Nieuwmarkt & De Waag', 'De Waag, Nieuwmarkt, Amsterdam', 52.3726, 4.9002]] },
+  { id: 'rotterdam', city: 'rotterdam', days: [], optional: true, title: 'Rotterdam stopover: Markthal, Cube Houses, Erasmus Bridge',
+    note: 'Leave bags in Rotterdam Centraal lockers, train or metro one stop to Blaak, walk to the bridge and back.',
+    stops: [
+      [null, 'Rotterdam Blaak station', 'Station Rotterdam Blaak', 51.9200, 4.4891],
+      ['markthal', 'Markthal', 'Markthal Rotterdam', 51.9200, 4.4870],
+      ['cubehouses', 'Cube Houses', 'Kubuswoningen Rotterdam', 51.9203, 4.4906],
+      ['erasmusbrug', 'Erasmus Bridge', 'Erasmusbrug', 51.9093, 4.4868]] },
+  { id: 'vienna', city: 'vienna', days: [], optional: true, title: 'Vienna old town & Christmas markets',
+    note: 'For a future visit: the cathedral, the Hofburg and the great Christmas market at City Hall.',
+    stops: [
+      ['stephansdom', 'St Stephen’s Cathedral', 'Stephansdom, Wien', 48.2085, 16.3731],
+      ['hofburg', 'Hofburg', 'Hofburg, Wien', 48.2066, 16.3654],
+      [null, 'Maria-Theresien-Platz Christmas village', 'Maria-Theresien-Platz, Wien', 48.2040, 16.3600],
+      ['rathausmarkt', 'Rathausplatz Christmas market', 'Rathausplatz, Wien', 48.2108, 16.3573]] }
 ];
