@@ -11,7 +11,13 @@ export const CITIES = {
   amsterdam: { name: 'Amsterdam', flag: '🇳🇱', tz: 'Europe/Amsterdam' },
   groningen: { name: 'Groningen', flag: '🇳🇱', tz: 'Europe/Amsterdam' },
   leiden: { name: 'Leiden', flag: '🇳🇱', tz: 'Europe/Amsterdam' },
-  schiphol: { name: 'Schiphol', flag: '🇳🇱', tz: 'Europe/Amsterdam' }
+  schiphol: { name: 'Schiphol', flag: '🇳🇱', tz: 'Europe/Amsterdam' },
+  // Optional extras
+  denhaag: { name: 'Den Haag', flag: '🇳🇱', tz: 'Europe/Amsterdam', optional: true, fits: 'Best on 28 Dec: Leiden → Den Haag Centraal is about 10–15 minutes by train.' },
+  delft: { name: 'Delft', flag: '🇳🇱', tz: 'Europe/Amsterdam', optional: true, fits: 'Pair with Den Haag on 28 Dec (about 10 minutes apart by train or tram 1).' },
+  zwolle: { name: 'Zwolle', flag: '🇳🇱', tz: 'Europe/Amsterdam', optional: true, fits: 'A stopover on 26 or 27 Dec: many Amsterdam–Groningen trains change at Zwolle anyway.' },
+  gouda: { name: 'Gouda', flag: '🇳🇱', tz: 'Europe/Amsterdam', optional: true, fits: 'Half-day from Utrecht on 21 Dec or from Leiden on 28 Dec (about 20 minutes by train).' },
+  zaanse: { name: 'Zaanse Schans', flag: '🇳🇱', tz: 'Europe/Amsterdam', optional: true, fits: 'Morning trip from Amsterdam, e.g. 26 or 29 Dec (about 20 minutes by train from Centraal).' }
 };
 
 export const DAYS = [
