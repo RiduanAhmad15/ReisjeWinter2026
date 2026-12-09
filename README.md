@@ -3,7 +3,17 @@
 A phone-friendly travel app for the RIDZQ family trip, Winter Europe, 16–31 December 2026:
 Frankfurt → Cologne → Utrecht → Brussels (Ghent day trip) → Amsterdam → Groningen → Leiden → Amsterdam.
 
-## What's new in v2.1
+## What's new in v2.2
+- **🧭 City guides** for 10 cities: Vienna, Munich, Frankfurt, Cologne, Utrecht, Amsterdam, Den Haag, Groningen, Brussel and Ghent. Small numbered buttons sit at the top of Days and Places, and there is a City guides link in the header. Each guide shows:
+  - the **next 3 days' weather** at the top (Open-Meteo, fetched in advance for all 10 cities and refreshed hourly)
+  - **hidden gems & local secrets**, with Map and Go buttons
+  - the city's main sights
+  - **halal food and kebab places near the sights**
+- **📸 Photo gallery:** add photos (several at once) with city, date, spot and caption; filter by city; open a photo to share, save, edit or delete it. Photos are resized and kept privately on the phone (IndexedDB).
+- **Works offline:** the app and all place, guide and halal data are saved on the phone after the first visit.
+- Munich added (guide + 5 halal places).
+
+## What was new in v2.1
 - **My stops & notes on every day:** in any day, tap **➕ Add my stop** to put your own stop into the timeline (time, what, where, note, optional link to a place card). Your stops slot in by time and are highlighted in yellow, with Map, Directions and Edit buttons. Each day also has a **📝 My notes** box.
 - **Add to my day** from any place card (pick the day and time).
 - **Share this day** sends the day's plan plus your stops and notes as text; on the Days screen, **Share all my notes**, **Copy backup code** and **Paste code** move your notes to another phone.

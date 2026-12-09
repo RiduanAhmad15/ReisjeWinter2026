@@ -66,6 +66,12 @@ export const HALAL = [
   { city: 'eindhoven', intro: 'The city tourist office lists around 20 halal and halal-friendly places.', places: [
     ['Dadawan', 'Dumplings, bowls, sushi', 'Eindhoven centre', 'Halal dishes clearly marked', 'Partly halal menu.'],
     ['Sojubar', 'Korean fried chicken', 'Kerkstraat, Eindhoven', 'Halal chicken; not the whole menu', '']] },
+  { city: 'munich', intro: 'Around the Hauptbahnhof (Landwehrstraße, Schwanthalerstraße, Goethestraße) there are many halal grills and bakeries, a few minutes from Karlsplatz and the old town.', places: [
+    ['Sindbad', 'Turkish charcoal grill', 'Schwanthalerstraße 2, München', 'Staff confirmed halal; fully halal, no alcohol ✅', 'Shish kebab grilled over charcoal; near Karlsplatz.'],
+    ['Sultan Backparadies', 'Turkish bakery & restaurant', 'Goethestraße 40, München', 'Halal signs; fully halal, no alcohol ✅', 'Close to Karlsplatz (Stachus).'],
+    ['Istanbul', 'Turkish', 'Landwehrstraße 8, München', 'Halal sign; certified halal ✅', 'Has a prayer room.'],
+    ['Tarboosh', 'Shawarma & falafel', 'Paul-Heyse-Straße 23, München', 'Halal sign; fully halal, no alcohol ✅', 'Also serves ful mudammas.'],
+    ['Lal Qila', 'Indian / Pakistani', 'München', 'Owners Muslim; fully halal meat (alcohol served)', 'Sit-down dinner; check the address in Zabihah.']] },
   { city: 'vienna', intro: 'Vienna has more than 100 halal restaurants, mostly outside the 1st district (Favoriten, Ottakring, Rudolfsheim). Near the sights:', places: [
     ['Türkis Mariahilf', 'Turkish grill', 'Mariahilfer Straße 31, Wien', 'Owners Muslim; halal (alcohol served)', 'On the main shopping street near MuseumsQuartier.'],
     ['Der Wiener Deewan', 'Pakistani buffet', 'Liechtensteinstraße 10, Wien', 'Halal sign displayed', '“Eat what you like, pay what you like”; near U2 Schottentor; closed Sundays.'],

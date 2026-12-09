@@ -6,6 +6,7 @@ import { WINTER } from './data/winter.js';
 import { WALKS } from './data/walks.js';
 import { HISTORY } from './data/history.js';
 import { HALAL, HALAL_TIPS } from './data/halal.js';
+import { GUIDES, GUIDE_ORDER } from './data/guides.js';
 
 const view = document.getElementById('view');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -205,7 +206,7 @@ async function shareText(title, text) {
 function renderDays() {
   const t = todayISO();
   const intro = t < TRIP.start ? `<p class="lead">Sixteen days, three countries, one family. Tap a day for its plan, places, walks and travel.</p>` : '';
-  view.innerHTML = `<h2>🗓️ Itinerary</h2>${intro}
+  view.innerHTML = `<h2>🗓️ Itinerary</h2>${intro}${guideStrip()}
     <a class="card wxchip" href="#weather"><span>🌨️</span><div><b>Weather & snow check</b><small>Amsterdam · Leiden · Utrecht · Groningen · Brussels · Ghent · Cologne · Vienna</small></div><i>›</i></a>
     <div class="days">${DAYS.map(d => {
       const c = CITIES[d.city], st = d.stay && stayById[d.stay], first = d.stops.filter(s => s[0]).slice(0, 3);
@@ -288,7 +289,7 @@ let placeFilter = { city: 'all', q: '' };
 function renderPlaces() {
   const cities = [...new Set(PLACES.map(p => p.city))];
   const list = PLACES.filter(p => (placeFilter.city === 'all' || p.city === placeFilter.city || (placeFilter.city === 'optional' && p.optional)) && (!placeFilter.q || (p.name + p.cat + p.about).toLowerCase().includes(placeFilter.q.toLowerCase())));
-  view.innerHTML = `<h2>📍 Places of interest</h2>
+  view.innerHTML = `<h2>📍 Places of interest</h2>${guideStrip()}
     <input class="search" type="search" placeholder="Search places, e.g. market, tower, museum" value="${esc(placeFilter.q)}" aria-label="Search places">
     <div class="chips"><button class="chip ${placeFilter.city === 'all' ? 'on' : ''}" data-city="all">All (${PLACES.length})</button>${cities.filter(c => !CITIES[c].optional).map(c => `<button class="chip ${placeFilter.city === c ? 'on' : ''}" data-city="${c}">${CITIES[c].flag} ${cityName(c)}</button>`).join('')}<button class="chip opt ${placeFilter.city === 'optional' ? 'on' : ''}" data-city="optional">⭐ Optional extras</button>${cities.filter(c => CITIES[c].optional).map(c => `<button class="chip ${placeFilter.city === c ? 'on' : ''}" data-city="${c}">⭐ ${cityName(c)}</button>`).join('')}</div>
     ${placeFilter.city === 'optional' || CITIES[placeFilter.city]?.optional ? `<p class="lead">Not on the plan yet: ideas you could add. Each card says which day it could fit.</p>` : ''}
@@ -430,15 +431,152 @@ function renderHalal(city) {
     <p class="muted small">Sources: Zabihah.com listings, city tourism sites and restaurant pages, checked December 2026. Status labels repeat what each listing says.</p>`;
 }
 
+
+// ---------- City guides (v2.2): 10 quick-pick cities, 3-day forecast, hidden gems, halal & kebab ----------
+const gname = c => c === 'brussels' ? 'Brussel' : cityName(c);
+function guideStrip(current) {
+  return `<div class="gstrip" aria-label="City guides"><span>🧭 City guides</span>${GUIDE_ORDER.map((c, i) => `<a class="gbtn ${cc(c)} ${current === c ? 'on' : ''}" href="#guide/${c}">${i + 1}. ${CITIES[c].flag} ${esc(gname(c))}</a>`).join('')}<a class="gbtn photo" href="#photos">📸 Photos</a></div>`;
+}
+const GWX_KEY = 'wxGuides';
+async function prefetchGuideWeather(force = false) {
+  const cached = store.get(GWX_KEY, null);
+  if (!force && cached && Date.now() - cached.at < 60 * 60e3) return cached;
+  const lat = GUIDE_ORDER.map(c => GUIDES[c].lat).join(','), lon = GUIDE_ORDER.map(c => GUIDES[c].lon).join(',');
+  const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum,precipitation_probability_max,sunset&forecast_days=4&timezone=auto`);
+  if (!r.ok) throw new Error('weather ' + r.status);
+  let d = await r.json(); if (!Array.isArray(d)) d = [d];
+  const data = { at: Date.now(), cities: Object.fromEntries(GUIDE_ORDER.map((c, i) => [c, { cur: d[i].current, daily: d[i].daily }])) };
+  store.set(GWX_KEY, data); return data;
+}
+function guideWx(c, data) {
+  const w = data?.cities?.[c]; if (!w) return '<p class="muted">Forecast not loaded yet. Connect to the internet and tap 🔄.</p>';
+  const dd = w.daily, today = dd.time.indexOf(new Date().toLocaleDateString('en-CA', { timeZone: CITIES[c].tz }));
+  const start = Math.max(0, today), idx = [start, start + 1, start + 2].filter(i => i < dd.time.length);
+  const [ic, label] = WX(w.cur.weather_code);
+  return `<div class="gnow"><span>${ic}</span><b>${Math.round(w.cur.temperature_2m)}°</b><small>now · ${label}</small></div>
+    <div class="wxdays">${idx.map((i, k) => `<div><small>${k ? dayLabel(dd.time[i], { weekday: 'short', day: 'numeric' }) : 'Today'}</small><span>${WX(dd.weather_code[i])[0]}</span><b>${Math.round(dd.temperature_2m_max[i])}° / ${Math.round(dd.temperature_2m_min[i])}°</b><small>${dd.snowfall_sum[i] > 0 ? '❄️ ' + dd.snowfall_sum[i].toFixed(1) + ' cm' : '💧 ' + (dd.precipitation_probability_max[i] ?? 0) + '%'}</small></div>`).join('')}</div>
+    ${dd.sunset?.[start] ? `<p class="muted small">🌇 Sunset today ${dd.sunset[start].slice(11, 16)} local time</p>` : ''}`;
+}
+function renderGuides() {
+  const wx = store.get(GWX_KEY, null);
+  view.innerHTML = `<h2>🧭 City guides</h2><p class="lead">Tap a city for the next 3 days’ weather, hidden gems and local secrets, and halal food and kebab near the sights. Everything except the weather is saved in the app, so it works offline.</p>
+    <div class="grid-cards">${GUIDE_ORDER.map((c, i) => { const w = wx?.cities?.[c]; return `<a class="card gcard ${cc(c)}" href="#guide/${c}"><div class="kicker">${i + 1}. ${CITIES[c].flag} ${esc(gname(c))}${CITIES[c].optional ? ' · ⭐ Future visit' : ''}</div>
+      <h3>${esc(gname(c))} ${w ? `<span class="gt">${WX(w.cur.weather_code)[0]} ${Math.round(w.cur.temperature_2m)}°</span>` : ''}</h3><p class="muted">${esc(GUIDES[c].tagline)}</p>
+      <small class="more">💎 ${GUIDES[c].gems.length} hidden gems · 🥙 ${GUIDES[c].kebab.length + (HALAL.find(h => h.city === c)?.places.length || 0)} food spots ›</small></a>`; }).join('')}</div>`;
+  prefetchGuideWeather().then(d => { if (location.hash === '#guides' && !wx) renderGuides(); }).catch(() => {});
+}
+async function renderGuide(c) {
+  const g = GUIDES[c]; if (!g) return renderGuides();
+  const sights = PLACES.filter(p => p.city === c), hal = HALAL.find(h => h.city === c), hist = HISTORY.find(h => h.city === c);
+  const pics = await photoDB.count(c).catch(() => 0);
+  const wx = store.get(GWX_KEY, null), when = t => new Date(t).toLocaleString('en-GB', { weekday: 'short', hour: '2-digit', minute: '2-digit' });
+  view.innerHTML = `${guideStrip(c)}
+    <section class="card gwx ${cc(c)}"><div class="kicker">${CITIES[c].flag} ${esc(gname(c))} · next 3 days</div>
+      <div class="gwxhead"><h2>${esc(gname(c))}</h2><button class="btn ghost small" data-gwx>🔄</button></div><p class="muted">${esc(g.tagline)}</p>
+      <div data-gwxbody>${guideWx(c, wx)}</div><p class="muted small" data-gwxat>${wx ? 'Updated ' + when(wx.at) + ' · Open-Meteo' : ''}</p></section>
+    <div class="actions top"><a class="btn" href="${mapsUrl(cityName(c))}" target="_blank" rel="noopener">🗺️ Map</a><a class="btn" href="#photos/${c}">📸 Photos${pics ? ` (${pics})` : ''}</a><a class="btn ghost" href="#photos/${c}/add">➕ Add photo</a>${hist ? `<a class="btn ghost" href="#history/${c}">📜 History</a>` : ''}</div>
+    <h3 class="sec">💎 Hidden gems & local secrets</h3>
+    <div class="grid-cards">${g.gems.map(([e, n, what, tip, q]) => `<article class="card gem ${cc(c)}"><h3>${e} ${esc(n)}</h3><p>${esc(what)}</p><p class="tip">🤫 ${esc(tip)}</p>
+      <div class="actions"><a class="btn small" href="${mapsUrl(q)}" target="_blank" rel="noopener">🗺️ Map</a><a class="btn small ghost" href="${dirUrl(q)}" target="_blank" rel="noopener">🧭 Go</a></div></article>`).join('')}</div>
+    ${sights.length ? `<h3 class="sec">📍 Main sights (${sights.length})</h3><div class="chips">${sights.map(p => `<a class="chip" href="#place/${p.id}">${p.emoji} ${esc(p.name)}</a>`).join('')}</div>` : ''}
+    <h3 class="sec">🥙 Halal food & kebab near the sights</h3>
+    <section class="card halal ${cc(c)}">${hal ? `<p class="muted">${esc(hal.intro)}</p>` : ''}
+      ${g.kebab.map(([n, near, ad, st]) => `<div class="hp"><div><b>${esc(n)}</b> <small>near ${esc(near)}</small><br><small>📍 ${esc(ad)}</small><br><span class="hstat ${st.includes('✅') ? 'ok' : ''}">${esc(st)}</span></div><a class="btn small" href="${mapsUrl(n + ', ' + ad)}" target="_blank" rel="noopener">🗺️</a></div>`).join('')}
+      ${(hal?.places || []).filter(([n]) => !g.kebab.some(k => k[0] === n)).map(([n, cu, ad, st, note]) => `<div class="hp"><div><b>${esc(n)}</b> <small>${esc(cu)}</small><br><small>📍 ${esc(ad)}</small><br><span class="hstat ${st.includes('✅') ? 'ok' : ''}">${esc(st)}</span>${note ? `<p>${esc(note)}</p>` : ''}</div><a class="btn small" href="${mapsUrl(n + ', ' + ad)}" target="_blank" rel="noopener">🗺️</a></div>`).join('')}
+      <a class="btn ghost small" href="${mapsUrl('halal restaurant near ' + cityName(c))}" target="_blank" rel="noopener">🔎 More halal places nearby on Google Maps</a></section>
+    <p class="muted small">Halal status repeats what each listing says (Zabihah, city guides, checked Dec 2026): always confirm on the spot. Opening hours change over Christmas.</p>`;
+  const refresh = async (force) => { try { const d = await prefetchGuideWeather(force); if (location.hash !== '#guide/' + c) return; view.querySelector('[data-gwxbody]').innerHTML = guideWx(c, d); view.querySelector('[data-gwxat]').textContent = 'Updated ' + when(d.at) + ' · Open-Meteo'; if (force) toast('Weather updated'); } catch { if (force) toast('Offline: showing the saved forecast'); } };
+  view.querySelector('[data-gwx]').onclick = () => refresh(true);
+  refresh(false);
+}
+
+// ---------- Photo gallery: photos stay on this phone (IndexedDB), resized to save space ----------
+const photoDB = (() => {
+  let dbp;
+  const open = () => dbp ||= new Promise((res, rej) => { const r = indexedDB.open('rw26-gallery', 1); r.onupgradeneeded = () => { const s = r.result.createObjectStore('photos', { keyPath: 'id' }); s.createIndex('city', 'city'); }; r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  const tx = async (mode, fn) => { const db = await open(); return new Promise((res, rej) => { const t = db.transaction('photos', mode), st = t.objectStore('photos'); const out = fn(st); t.oncomplete = () => res(out?.result ?? out); t.onerror = () => rej(t.error); }); };
+  return {
+    all: () => tx('readonly', s => s.getAll()),
+    get: id => tx('readonly', s => s.get(id)),
+    put: p => tx('readwrite', s => s.put(p)),
+    del: id => tx('readwrite', s => s.delete(id)),
+    count: city => tx('readonly', s => city ? s.index('city').count(city) : s.count())
+  };
+})();
+async function shrink(file, max = 1600) {
+  const bmp = await createImageBitmap(file).catch(() => null);
+  if (!bmp) return file;
+  const k = Math.min(1, max / Math.max(bmp.width, bmp.height)), cv = document.createElement('canvas');
+  cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k); cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
+  return new Promise(r => cv.toBlob(b => r(b || file), 'image/jpeg', 0.82));
+}
+const galleryCities = () => [...GUIDE_ORDER, ...Object.keys(CITIES).filter(c => !GUIDE_ORDER.includes(c) && c !== 'singapore')];
+const urls = []; const blobUrl = b => { const u = URL.createObjectURL(b); urls.push(u); return u; };
+let galleryCity = 'all';
+async function renderPhotos(city, mode) {
+  urls.splice(0).forEach(u => URL.revokeObjectURL(u));
+  if (city && city !== 'all' && CITIES[city]) galleryCity = city; else if (city === 'all' || !city) galleryCity = city === 'all' ? 'all' : galleryCity;
+  let all = []; try { all = await photoDB.all(); } catch { view.innerHTML = '<h2>📸 Photo gallery</h2><p class="card">This browser cannot store photos (private mode?). Open the app in normal mode.</p>'; return; }
+  all.sort((a, b) => (b.date + b.created).localeCompare(a.date + a.created));
+  const list = galleryCity === 'all' ? all : all.filter(p => p.city === galleryCity), used = [...new Set(all.map(p => p.city))];
+  const defCity = galleryCity !== 'all' ? galleryCity : (DAYS.find(d => d.date === todayISO())?.city || 'amsterdam');
+  view.innerHTML = `<h2>📸 Photo gallery</h2><p class="lead">Add your trip photos with the place and date. Photos are kept privately on this phone; use Share to send one to the family chat.</p>
+    <details class="card addphoto" ${mode === 'add' ? 'open' : ''}><summary>➕ Add photos</summary>
+      <form data-photo-form><label class="fl">Photos<input name="files" type="file" accept="image/*" multiple required></label>
+        <div class="row2"><label class="fl">City<select name="city">${galleryCities().map(c => `<option value="${c}" ${c === defCity ? 'selected' : ''}>${CITIES[c].flag} ${esc(gname(c))}</option>`).join('')}</select></label>
+        <label class="fl">Date<input name="date" type="date" value="${todayISO()}"></label></div>
+        <label class="fl">Spot (optional)<input name="spot" list="spots" placeholder="e.g. Römerberg, Christmas market" maxlength="80"></label><datalist id="spots"></datalist>
+        <label class="fl">Caption (optional)<input name="caption" placeholder="What happened here?" maxlength="140"></label>
+        <button class="btn" type="submit">💾 Save to gallery</button></form></details>
+    <div class="chips"><button class="chip ${galleryCity === 'all' ? 'on' : ''}" data-gcity="all">All (${all.length})</button>${galleryCities().filter(c => used.includes(c)).map(c => `<button class="chip ${galleryCity === c ? 'on' : ''}" data-gcity="${c}">${CITIES[c].flag} ${esc(gname(c))} (${all.filter(p => p.city === c).length})</button>`).join('')}</div>
+    ${list.length ? `<div class="gallery">${list.map(p => `<button class="gpic" data-pic="${p.id}"><img src="${blobUrl(p.blob)}" alt="${esc(p.caption || p.spot || gname(p.city))}" loading="lazy"><span>${CITIES[p.city]?.flag || ''} ${esc(p.spot || gname(p.city))}<small>${dayLabel(p.date)}</small></span></button>`).join('')}</div>`
+      : `<p class="card muted">No photos ${galleryCity === 'all' ? 'yet' : 'for ' + esc(gname(galleryCity)) + ' yet'}. Tap “➕ Add photos”.</p>`}
+    <p class="muted small">💾 ${all.length} photo${all.length === 1 ? '' : 's'} stored on this phone. Clearing the browser’s data removes them, so share your favourites as you go.</p>`;
+  const f = view.querySelector('[data-photo-form]'), sel = f.city, dl = view.querySelector('#spots');
+  const fillSpots = () => { dl.innerHTML = [...PLACES.filter(p => p.city === sel.value).map(p => p.name), ...(GUIDES[sel.value]?.gems.map(g => g[1]) || [])].map(n => `<option value="${esc(n)}">`).join(''); };
+  sel.onchange = fillSpots; fillSpots();
+  f.onsubmit = async e => {
+    e.preventDefault(); const files = [...f.files.files]; if (!files.length) return;
+    const btn = f.querySelector('button'); btn.disabled = true; btn.textContent = 'Saving…';
+    try {
+      for (const [i, file] of files.entries()) await photoDB.put({ id: 'ph' + Date.now().toString(36) + i, city: sel.value, date: f.date.value || todayISO(), spot: f.spot.value.trim(), caption: f.caption.value.trim(), created: new Date().toISOString(), blob: await shrink(file) });
+      galleryCity = sel.value; toast(files.length + ' photo' + (files.length > 1 ? 's' : '') + ' saved'); location.hash = '#photos/' + sel.value; if (location.hash === '#photos/' + sel.value) renderPhotos(sel.value);
+    } catch { toast('Could not save: phone storage may be full'); btn.disabled = false; btn.textContent = '💾 Save to gallery'; }
+  };
+  view.querySelectorAll('[data-gcity]').forEach(b => b.onclick = () => { location.hash = '#photos/' + b.dataset.gcity; });
+  view.querySelectorAll('[data-pic]').forEach(b => b.onclick = () => openPhoto(b.dataset.pic));
+}
+async function openPhoto(id) {
+  const p = await photoDB.get(id); if (!p) return;
+  const u = blobUrl(p.blob), box = document.createElement('div'); box.className = 'viewer'; box.setAttribute('role', 'dialog');
+  box.innerHTML = `<div class="vin"><img src="${u}" alt=""><div class="vmeta"><b>${CITIES[p.city]?.flag || ''} ${esc(p.spot || gname(p.city))}</b><small>${esc(gname(p.city))} · ${dayLabel(p.date, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</small>${p.caption ? `<p>${esc(p.caption)}</p>` : ''}</div>
+    <form class="vedit" hidden><div class="row2"><select name="city">${galleryCities().map(c => `<option value="${c}" ${c === p.city ? 'selected' : ''}>${CITIES[c].flag} ${esc(gname(c))}</option>`).join('')}</select><input name="date" type="date" value="${p.date}"></div><input name="spot" value="${esc(p.spot)}" placeholder="Spot" maxlength="80"><input name="caption" value="${esc(p.caption)}" placeholder="Caption" maxlength="140"><button class="btn" type="submit">💾 Save</button></form>
+    <div class="actions"><button class="btn" data-v="share">📤 Share</button><a class="btn ghost" href="${u}" download="${p.city}-${p.date}.jpg">⬇️ Save</a><button class="btn ghost" data-v="edit">✏️ Edit</button><button class="btn danger" data-v="del">🗑️ Delete</button><button class="btn ghost" data-v="close">✕ Close</button></div></div>`;
+  document.body.append(box);
+  const close = () => box.remove();
+  box.onclick = e => { if (e.target === box) close(); };
+  box.querySelector('[data-v=close]').onclick = close;
+  box.querySelector('[data-v=edit]').onclick = () => { box.querySelector('.vedit').hidden = false; };
+  box.querySelector('.vedit').onsubmit = async e => { e.preventDefault(); const v = Object.fromEntries(new FormData(e.target)); await photoDB.put({ ...p, ...v, spot: v.spot.trim(), caption: v.caption.trim() }); close(); toast('Updated'); renderPhotos(); };
+  box.querySelector('[data-v=del]').onclick = async () => { if (box.dataset.sure) { await photoDB.del(id); close(); toast('Photo deleted'); renderPhotos(); } else { box.dataset.sure = 1; box.querySelector('[data-v=del]').textContent = 'Tap again to delete'; } };
+  box.querySelector('[data-v=share]').onclick = async () => {
+    const file = new File([p.blob], `${p.city}-${p.date}.jpg`, { type: 'image/jpeg' }), text = `📸 ${p.spot || gname(p.city)} · ${dayLabel(p.date)}${p.caption ? '\n' + p.caption : ''}`;
+    try { if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], text }); else { toast('Sharing not supported: use ⬇️ Save'); } } catch {}
+  };
+}
+
 function toast(msg) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.append(t); setTimeout(() => t.remove(), 2200); }
 
 function route() {
   const [tab, arg] = (location.hash.slice(1) || 'days').split('/');
-  const nav = { days: 'days', day: 'days', places: 'places', place: 'places', stay: 'stay', transport: 'transport', winter: 'weather', weather: 'weather', walks: 'walks', history: 'history', halal: 'halal' }[tab] || 'days';
+  const nav = { days: 'days', day: 'days', places: 'places', place: 'places', stay: 'stay', transport: 'transport', winter: 'weather', weather: 'weather', walks: 'walks', history: 'history', halal: 'halal', guides: 'places', guide: 'places', photos: 'places' }[tab] || 'days';
   document.querySelectorAll('.tabs a').forEach(a => a.classList.toggle('on', a.dataset.tab === nav));
-  ({ day: () => renderDay(arg), places: renderPlaces, place: () => renderPlace(arg), stay: () => renderStay(arg), transport: () => renderTransport(arg), winter: () => renderWeather(), weather: () => renderWeather(), walks: () => renderWalks(arg), history: () => renderHistory(arg), halal: () => renderHalal(arg) }[tab] || renderDays)();
+  ({ day: () => renderDay(arg), places: renderPlaces, place: () => renderPlace(arg), stay: () => renderStay(arg), transport: () => renderTransport(arg), winter: () => renderWeather(), weather: () => renderWeather(), walks: () => renderWalks(arg), history: () => renderHistory(arg), halal: () => renderHalal(arg), guides: renderGuides, guide: () => renderGuide(arg), photos: () => renderPhotos(arg, location.hash.split('/')[2]) }[tab] || renderDays)();
   if (tab !== 'days' && !arg) scrollTo(0, 0); else scrollTo(0, 0);
   todayChip();
 }
 addEventListener('hashchange', route);
 route();
+// Prefetch: weather for the 10 guide cities (refreshed hourly) and keep the app files for offline use.
+prefetchGuideWeather().catch(() => {});
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

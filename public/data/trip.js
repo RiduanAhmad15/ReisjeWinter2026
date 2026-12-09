@@ -25,6 +25,7 @@ export const CITIES = {
   amersfoort: { name: 'Amersfoort', flag: '🇳🇱', country: 'nl', tz: 'Europe/Amsterdam', optional: true, fits: 'Alternative café stop on the Groningen train (26 or 27 Dec) instead of Zwolle: Koppelpoort water gate and medieval wall houses.' },
   gouda: { name: 'Gouda', flag: '🇳🇱', country: 'nl', tz: 'Europe/Amsterdam', optional: true, fits: 'Half-day from Leiden on 28 Dec (about 20 minutes by train).' },
   zaanse: { name: 'Zaanse Schans', flag: '🇳🇱', country: 'nl', tz: 'Europe/Amsterdam', optional: true, fits: 'Morning trip from Amsterdam on 29 Dec (about 20 minutes by train from Centraal).' },
+  munich: { name: 'Munich', flag: '🇩🇪', country: 'de', tz: 'Europe/Berlin', optional: true, fits: 'Not on this trip: about 3 h 30 min by ICE from Frankfurt, or 1 h 15 min by plane from Amsterdam. Guide is here for a future visit.' },
   vienna: { name: 'Vienna', flag: '🇦🇹', country: 'at', tz: 'Europe/Vienna', optional: true, fits: 'Not on this trip: about 1 h 45 min by plane from Amsterdam. Cards are here for a future visit.' }
 };
 

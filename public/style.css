@@ -1,4 +1,4 @@
-/* ReisjeWinter2026 v2.0 — snowy white, soft blue, with pastel country colours:
+/* ReisjeWinter2026 v2.2 — snowy white, soft blue, with pastel country colours:
    Netherlands orange, Germany red, Belgium yellow (Austria rose, Singapore blue). */
 :root{
   --snow:#f7fafd;--card:#ffffff;--ink:#14171c;--muted:#5e6b7b;--line:#e3ebf3;
@@ -124,3 +124,34 @@ details summary{cursor:pointer;font-weight:600;color:var(--navy)}
 .daynote{margin-top:12px}
 .minechip{margin-top:6px;font-size:.74rem;font-weight:600;color:#6b4e00;background:#fff3cd;border-radius:999px;padding:2px 8px;display:inline-block}
 .addtoday .row2{display:flex;gap:6px;flex-wrap:wrap}.addtoday select,.addtoday input{padding:7px;border:1px solid var(--line);border-radius:9px;font:inherit;color:var(--ink);background:#fff}.addtoday select{flex:1;min-width:160px}
+
+/* v2.2 city guides & photo gallery */
+.top .quick{display:flex;gap:6px;margin-top:6px}
+.top .quick a{font:600 .74rem Inter,sans-serif;background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--navy);text-decoration:none;box-shadow:0 1px 4px #1b324b10}
+.gstrip{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;margin:0 -2px 8px;scrollbar-width:none;align-items:center}
+.gstrip::-webkit-scrollbar{display:none}
+.gstrip>span{flex:none;font:700 .7rem Inter,sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.gbtn{flex:none;border:1px solid var(--line);border-left:4px solid var(--accent);background:#fff;border-radius:10px;padding:4px 9px;font:600 .74rem Inter,sans-serif;color:var(--navy);text-decoration:none;white-space:nowrap}
+.gbtn.on{background:var(--accent-soft);border-color:var(--accent)}
+.gbtn.photo{border-left-color:var(--blue-2);background:var(--blue-soft)}
+.gcard h3 .gt{font:600 .85rem Inter,sans-serif;color:var(--muted);margin-left:4px}
+.gwxhead{display:flex;justify-content:space-between;align-items:center;gap:8px}.gwxhead h2{margin:4px 0 0;font-size:1.4rem}
+.gnow{display:flex;align-items:baseline;gap:8px;margin:4px 0 8px}.gnow span{font-size:1.6rem}.gnow b{font:700 1.5rem Fraunces,serif;color:var(--navy)}.gnow small{color:var(--muted)}
+.wxdays>div{background:var(--accent-soft);border-radius:10px;padding:6px 4px;display:flex;flex-direction:column;gap:1px}
+.wxdays>div span{font-size:1.3rem}
+.gem h3{font-size:1rem}.gem p{margin:6px 0}
+.fl{display:block;font:600 .76rem Inter,sans-serif;color:var(--navy);margin:6px 0}
+.fl input,.fl select,.vedit input,.vedit select{display:block;width:100%;margin-top:3px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font:inherit;font-weight:400;background:#fff}
+.addphoto summary{font-weight:700;cursor:pointer;color:var(--navy)}
+.addphoto .row2,.vedit .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:12px}
+.gpic{position:relative;border:0;padding:0;border-radius:12px;overflow:hidden;aspect-ratio:1;background:var(--blue-soft);cursor:pointer;box-shadow:0 2px 8px #1b324b14}
+.gpic img{width:100%;height:100%;object-fit:cover;display:block}
+.gpic span{position:absolute;left:0;right:0;bottom:0;padding:16px 8px 6px;background:linear-gradient(transparent,#0009);color:#fff;font:600 .74rem Inter,sans-serif;text-align:left;line-height:1.25}
+.gpic small{display:block;font-weight:400;opacity:.9}
+.viewer{position:fixed;inset:0;z-index:50;background:#0b1622e6;display:flex;align-items:center;justify-content:center;padding:12px}
+.vin{background:#fff;border-radius:16px;max-width:720px;width:100%;max-height:96vh;overflow:auto;padding:10px}
+.vin img{width:100%;max-height:62vh;object-fit:contain;border-radius:10px;background:#000;display:block}
+.vmeta{padding:8px 4px 0}.vmeta small{display:block;color:var(--muted)}.vmeta p{margin:4px 0 0}
+.vedit{display:grid;gap:6px;margin-top:8px}
+.vedit[hidden]{display:none}
