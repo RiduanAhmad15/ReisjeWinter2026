@@ -156,6 +156,51 @@ function renderWalks(id) {
     <h3 class="sec">⭐ Optional day trips</h3><p class="muted">Not on the plan yet. Each says which day it could fit.</p>${WALKS.filter(w => w.optional).map(w => walkCard(w)).join('')}`;
 }
 
+
+// ---------- My stops & notes (saved on this phone) ----------
+// myStops: { 'YYYY-MM-DD': [{ id, time, text, where, note, place }] }   dayNotes: { 'YYYY-MM-DD': 'text' }
+const myStops = () => store.get('myStops', {});
+const dayNotes = () => store.get('dayNotes', {});
+const myFor = date => myStops()[date] || [];
+function saveMine(date, list) { const all = myStops(); if (list.length) all[date] = list; else delete all[date]; store.set('myStops', all); }
+const mineCount = date => myFor(date).length + (dayNotes()[date]?.trim() ? 1 : 0);
+let stopEdit = null; // { date, id } while the form is open; id null = new stop
+function placeOptions(selected, city) {
+  const cities = [city, ...Object.keys(CITIES).filter(c => c !== city)];
+  return `<option value="">— none —</option>` + cities.map(c => {
+    const ps = PLACES.filter(p => p.city === c); if (!ps.length) return '';
+    return `<optgroup label="${esc(cityName(c))}">${ps.map(p => `<option value="${p.id}" ${p.id === selected ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</optgroup>`;
+  }).join('');
+}
+function stopForm(date, st, city) {
+  st = st || { id: '', time: '', text: '', where: '', note: '', place: '' };
+  return `<form class="card leg editing mystop-form" data-stop-form="${date}" data-stop-id="${st.id}">
+    <h4>${st.id ? '✏️ Edit my stop' : '➕ Add my stop'}</h4>
+    <div class="grid">
+      <label>Time<input name="time" type="time" value="${esc(st.time)}"></label>
+      <label>What<input name="text" required maxlength="140" value="${esc(st.text)}" placeholder="e.g. Coffee at the market"></label>
+      <label>Where (address or name, optional)<input name="where" maxlength="160" value="${esc(st.where)}" placeholder="for the map button"></label>
+      <label>Link a place card (optional)<select name="place">${placeOptions(st.place, city)}</select></label>
+      <label class="wide">Note<textarea name="note" rows="3" maxlength="1000" placeholder="Tickets, opening hours, reminders…">${esc(st.note)}</textarea></label>
+    </div>
+    <div class="actions"><button class="btn" type="submit">💾 Save</button><button class="btn ghost" type="button" data-stop-cancel>Cancel</button>${st.id ? `<button class="btn danger" type="button" data-stop-del="${st.id}">🗑️ Delete</button>` : ''}</div></form>`;
+}
+function dayAsText(d) {
+  const mine = myFor(d.date), note = dayNotes()[d.date];
+  const items = mergedStops(d).map(x => x.mine ? `${x.time || '•'}  📝 ${x.s.text}${x.s.where ? ' (' + x.s.where + ')' : ''}${x.s.note ? '\n      ' + x.s.note : ''}` : `${x.time || '•'}  ${x.s[1]}`);
+  return `🗓️ ${dayLabel(d.date, { weekday: 'long', day: 'numeric', month: 'long' })} · ${cityName(d.city)}\n${d.title}\n\n${items.join('\n')}${note?.trim() ? '\n\n📝 Notes: ' + note.trim() : ''}${mine.length ? '' : ''}`;
+}
+// plan stops keep their order; my stops slot in by time (untimed ones go last)
+function mergedStops(d) {
+  let last = '00:00';
+  const plan = d.stops.map((s, i) => { if (s[0]) last = s[0]; return { mine: false, s, time: s[0], key: (s[0] || last) + ':' + String(i).padStart(3, '0') }; });
+  const mine = myFor(d.date).map((s, i) => ({ mine: true, s, time: s.time, key: (s.time || '99:99') + ':5' + String(i).padStart(2, '0') }));
+  return [...plan, ...mine].sort((a, b) => a.key.localeCompare(b.key));
+}
+async function shareText(title, text) {
+  try { if (navigator.share) await navigator.share({ title, text }); else { await navigator.clipboard.writeText(text); toast('Copied — paste it in your chat'); } } catch {}
+}
+
 // ---------- Screens ----------
 function renderDays() {
   const t = todayISO();
@@ -168,9 +213,35 @@ function renderDays() {
         <div class="dhead"><div class="ddate"><b>${dayLabel(d.date, { day: 'numeric' })}</b><small>${dayLabel(d.date, { weekday: 'short' })}</small></div>
           <div><div class="kicker">${c.flag} ${c.name}${d.date === t ? ' · <b class="badge">Today</b>' : ''}</div><h3>${esc(d.title)}</h3></div></div>
         <ul class="peek">${first.map(s => `<li><time>${s[0]}</time>${esc(s[1])}</li>`).join('')}${d.stops.length > 3 ? `<li class="more">+${d.stops.length - 3} more</li>` : ''}</ul>
-        ${st ? `<div class="sleep">🛏️ ${esc(st.name)}</div>` : ''}</a>`; }).join('')}</div>
-    <a class="card extras" href="#walks"><div class="kicker">⭐ Optional extras</div><h3>Bonn · Rotterdam · Eindhoven · Amersfoort · Gouda · Zaanse Schans · Vienna</h3><p class="muted">Ideas to add if you have time, plus scenic extra walks in Cologne, Brussels and Amsterdam.</p></a>`;
+        ${st ? `<div class="sleep">🛏️ ${esc(st.name)}</div>` : ''}${mineCount(d.date) ? `<div class="minechip">📝 ${myFor(d.date).length ? `${myFor(d.date).length} my stop${myFor(d.date).length > 1 ? 's' : ''}` : ''}${myFor(d.date).length && dayNotes()[d.date]?.trim() ? ' · ' : ''}${dayNotes()[d.date]?.trim() ? 'notes' : ''}</div>` : ''}</a>`; }).join('')}</div>
+    <a class="card extras" href="#walks"><div class="kicker">⭐ Optional extras</div><h3>Bonn · Rotterdam · Eindhoven · Amersfoort · Gouda · Zaanse Schans · Vienna</h3><p class="muted">Ideas to add if you have time, plus scenic extra walks in Cologne, Brussels and Amsterdam.</p></a>
+    <details class="card"><summary>📝 My stops & notes: share, back up or move to another phone</summary>
+      <p class="muted">Your own stops and day notes are saved on this phone only. Copy the code to keep a backup or to paste on another phone.</p>
+      <div class="actions"><button class="btn" data-mine-share>📤 Share all my notes</button><button class="btn ghost" data-mine-export>Copy backup code</button><button class="btn ghost" data-mine-import>Paste code</button></div></details>`;
   const el = view.querySelector('.is-today'); if (el) el.scrollIntoView({ block: 'center' });
+  view.querySelector('[data-mine-share]').onclick = () => {
+    const days = DAYS.filter(d => mineCount(d.date));
+    if (!days.length) return toast('No notes yet — open a day and tap ➕ Add my stop');
+    shareText('ReisjeWinter2026 — my notes', '📝 ReisjeWinter2026 — my stops & notes\n\n' + days.map(d => { const m = myFor(d.date), n = dayNotes()[d.date]?.trim();
+      return `🗓️ ${dayLabel(d.date)} · ${cityName(d.city)}\n${m.sort((a, b) => (a.time || '99').localeCompare(b.time || '99')).map(x => `  ${x.time || '•'} ${x.text}${x.where ? ' (' + x.where + ')' : ''}${x.note ? '\n     ' + x.note : ''}`).join('\n')}${n ? `\n  Notes: ${n}` : ''}`; }).join('\n\n'));
+  };
+  view.querySelector('[data-mine-export]').onclick = async () => { try { await navigator.clipboard.writeText(btoa(unescape(encodeURIComponent(JSON.stringify({ myStops: myStops(), dayNotes: dayNotes() }))))); toast('Backup code copied'); } catch { toast('Could not copy'); } };
+  view.querySelector('[data-mine-import]').onclick = () => {
+    const code = prompt('Paste the backup code'); if (!code) return;
+    try { const d = JSON.parse(decodeURIComponent(escape(atob(code.trim()))));
+      const ms = myStops(); Object.entries(d.myStops || {}).forEach(([k, list]) => { const have = ms[k] || []; ms[k] = [...have, ...list.filter(x => !have.some(y => y.id === x.id))]; }); store.set('myStops', ms);
+      const dn = dayNotes(); Object.entries(d.dayNotes || {}).forEach(([k, v]) => { if (v && !dn[k]?.includes(v)) dn[k] = dn[k] ? dn[k] + '\n' + v : v; }); store.set('dayNotes', dn);
+      renderDays(); toast('Notes added'); } catch { toast('That code did not work'); }
+  };
+}
+
+function myStopLi(st, date) {
+  const p = st.place && placeById[st.place];
+  const q = st.where || (p ? `${p.name}, ${cityName(p.city)}` : '');
+  return `<li class="mine"><time>${esc(st.time) || '•'}</time><div><p><span class="mytag">📝 My stop</span> ${esc(st.text)}</p>
+    ${st.where ? `<p class="small">📍 ${esc(st.where)}</p>` : ''}${st.note ? `<p class="mynote">${esc(st.note).replace(/\n/g, '<br>')}</p>` : ''}
+    ${p ? `<a class="mini" href="#place/${p.id}">${photoBox(p, 'small')}<span><b>${esc(p.name)}</b><small>${esc(p.cat)} · tap for details</small></span></a>` : ''}
+    <div class="actions">${q ? `<a class="btn small ghost" href="${mapsUrl(q)}" target="_blank" rel="noopener">🗺️ Map</a><a class="btn small ghost" href="${dirUrl(q)}" target="_blank" rel="noopener">🧭 Directions</a>` : ''}<button class="btn small ghost" data-stop-edit="${st.id}">✏️ Edit</button></div></div></li>`;
 }
 
 function renderDay(date) {
@@ -187,11 +258,30 @@ function renderDay(date) {
   view.innerHTML = `<div class="pager">${prev ? `<a href="#day/${prev.date}">‹ ${dayLabel(prev.date)}</a>` : '<span></span>'}<a href="#days">All days</a>${next ? `<a href="#day/${next.date}">${dayLabel(next.date)} ›</a>` : '<span></span>'}</div>
     <section class="dayhero ${cc(d.city)}"><div class="kicker">${c.flag} ${c.name} · Day ${i + 1} of ${DAYS.length}</div><h2>${dayLabel(d.date, { weekday: 'long', day: 'numeric', month: 'long' })}</h2><p>${esc(d.title)}</p></section>
     <div class="chips daylinks">${HALAL.some(h => h.city === d.city) ? `<a class="chip" href="#halal/${d.city}">🥙 Halal food in ${c.name}</a>` : ''}${HISTORY.some(h => h.city === d.city) ? `<a class="chip" href="#history/${d.city}">📜 History of ${c.name}</a>` : ''}<a class="chip" href="#weather">🌨️ Weather</a></div>
-    <ol class="timeline ${cc(d.city)}">${d.stops.map(stop).join('')}</ol>
+    <ol class="timeline ${cc(d.city)}">${mergedStops(d).map(x => x.mine ? myStopLi(x.s, d.date) : stop(x.s)).join('')}</ol>
+    ${stopEdit && stopEdit.date === d.date ? stopForm(d.date, stopEdit.id ? myFor(d.date).find(x => x.id === stopEdit.id) : { id: '', time: '', text: stopEdit.text || '', where: '', note: '', place: stopEdit.place || '' }, d.city)
+      : `<div class="actions mine-actions"><button class="btn" data-stop-add>➕ Add my stop</button><button class="btn ghost" data-day-share>📤 Share this day</button></div>`}
+    <div class="card note daynote"><label>📝 My notes for ${dayLabel(d.date)}<textarea data-day-note rows="3" placeholder="Anything for this day: bookings, ideas, what we loved…">${esc(dayNotes()[d.date] || '')}</textarea></label><small class="muted">Saved on this phone as you type.</small></div>
     ${walksFor(d.date).length ? `<h3 class="sec">🚶 Walking route${walksFor(d.date).length > 1 ? 's' : ''} for today</h3>${walksFor(d.date).map(w => walkCard(w)).join('')}` : ''}
     ${st ? `<h3 class="sec">🛏️ Sleeping tonight</h3>${stayCard(st, { compact: true })}` : ''}
     ${wn ? `<h3 class="sec">❄️ Winter notes for ${c.name}</h3><div class="card winter">${wn.items.map(([h, t]) => `<p><b>${h}</b><br>${esc(t)}</p>`).join('')}</div>` : ''}`;
   wirePhotos();
+  const again = (focus) => { const y = scrollY; renderDay(date); scrollTo(0, y); if (focus) view.querySelector(focus)?.scrollIntoView({ block: 'center' }); };
+  view.querySelector('[data-stop-add]')?.addEventListener('click', () => { stopEdit = { date, id: null }; again('.mystop-form'); view.querySelector('.mystop-form input[name=time]')?.focus(); });
+  view.querySelector('[data-day-share]')?.addEventListener('click', () => shareText('ReisjeWinter2026 — ' + dayLabel(date), dayAsText(d)));
+  view.querySelectorAll('[data-stop-edit]').forEach(b => b.onclick = () => { stopEdit = { date, id: b.dataset.stopEdit }; again('.mystop-form'); });
+  view.querySelector('[data-stop-cancel]')?.addEventListener('click', () => { stopEdit = null; again(); });
+  view.querySelector('[data-stop-del]')?.addEventListener('click', e => { if (!confirm('Delete this stop?')) return; saveMine(date, myFor(date).filter(x => x.id !== e.target.dataset.stopDel)); stopEdit = null; again(); toast('Stop deleted'); });
+  const f = view.querySelector('[data-stop-form]');
+  if (f) f.onsubmit = e => {
+    e.preventDefault(); const v = Object.fromEntries(new FormData(f)); const id = f.dataset.stopId;
+    const item = { id: id || 'm' + Date.now().toString(36), time: v.time || '', text: v.text.trim(), where: v.where.trim(), note: v.note.trim(), place: v.place || '' };
+    if (!item.text) return toast('Add what the stop is');
+    const list = myFor(date); saveMine(date, id ? list.map(x => x.id === id ? item : x) : [...list, item]);
+    stopEdit = null; again(); toast(id ? 'Stop updated' : 'Stop added to ' + dayLabel(date));
+  };
+  const dn = view.querySelector('[data-day-note]');
+  if (dn) dn.oninput = () => { const all = dayNotes(); if (dn.value.trim()) all[date] = dn.value; else delete all[date]; store.set('dayNotes', all); };
 }
 
 let placeFilter = { city: 'all', q: '' };
@@ -214,8 +304,14 @@ function renderPlace(id) {
   view.innerHTML = `<div class="pager"><a href="javascript:history.back()">‹ Back</a><a href="#places">All places</a><span></span></div>
     ${placeCard(p, { full: true }).replace('class="photo ', 'class="photo big ')}
     ${walksWith(p.id).length ? `<h3 class="sec">🚶 On these walks</h3><div class="chips">${walksWith(p.id).map(w => `<a class="chip" href="#walks/${w.id}">🚶 ${esc(w.title)}</a>`).join('')}</div>` : ''}
+    <form class="card addtoday" data-addday><h4>📝 Add to my day</h4><div class="row2"><select name="date" aria-label="Day">${DAYS.map(d => `<option value="${d.date}" ${d.city === p.city ? 'selected' : ''}>${dayLabel(d.date)} · ${esc(cityName(d.city))}</option>`).join('')}</select><input name="time" type="time" aria-label="Time"><button class="btn" type="submit">➕ Add</button></div></form>
     <h3 class="sec">More in ${cityName(p.city)}</h3><div class="chips">${same.map(x => `<a class="chip" href="#place/${x.id}">${x.emoji} ${esc(x.name)}</a>`).join('')}</div>`;
   wirePhotos();
+  const af = view.querySelector('[data-addday]');
+  const firstDay = DAYS.find(d => d.city === p.city); if (!firstDay) af.querySelector('select').selectedIndex = 0;
+  af.onsubmit = e => { e.preventDefault(); const v = Object.fromEntries(new FormData(af));
+    saveMine(v.date, [...myFor(v.date), { id: 'm' + Date.now().toString(36), time: v.time || '', text: p.name, where: '', note: '', place: p.id }]);
+    toast('Added to ' + dayLabel(v.date)); location.hash = '#day/' + v.date; };
 }
 
 function renderStay(focus) {

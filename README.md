@@ -3,7 +3,13 @@
 A phone-friendly travel app for the RIDZQ family trip, Winter Europe, 16–31 December 2026:
 Frankfurt → Cologne → Utrecht → Brussels (Ghent day trip) → Amsterdam → Groningen → Leiden → Amsterdam.
 
-## What's new in v2.0
+## What's new in v2.1
+- **My stops & notes on every day:** in any day, tap **➕ Add my stop** to put your own stop into the timeline (time, what, where, note, optional link to a place card). Your stops slot in by time and are highlighted in yellow, with Map, Directions and Edit buttons. Each day also has a **📝 My notes** box.
+- **Add to my day** from any place card (pick the day and time).
+- **Share this day** sends the day's plan plus your stops and notes as text; on the Days screen, **Share all my notes**, **Copy backup code** and **Paste code** move your notes to another phone.
+- Days with your notes show a 📝 badge. Everything is saved on the phone.
+
+## What was new in v2.0
 - **Itinerary squeezes:** Aachen & Monschau Christmas day trip (19 Dec), Den Haag day trip with Scheveningen sunset (21 Dec), Christmas Day in Delft (25 Dec), café stop in Zwolle on the way to Groningen (26 Dec), plus Sablon (22 Dec), Winter Paradise at RAI (27 Dec) and Reguliersgracht's seven bridges (29 Dec).
 - **More places:** 140 cards — new Cologne (Groß St. Martin, KölnTriangle, Chocolate Museum, Rheinauhafen), Amsterdam (A'DAM Lookout, free ferry & Eye, Reguliersgracht, Nieuwmarkt, Winter Paradise), Brussels (Sablon, Place Poelaert, Atomium, Cinquantenaire, comic murals), Aachen, Monschau, Delft's Oostpoort, and optional Bonn, Rotterdam, Eindhoven, Amersfoort and Vienna.
 - **History tab:** 13 city histories with timelines and their place cards.

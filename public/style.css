@@ -109,3 +109,18 @@ details summary{cursor:pointer;font-weight:600;color:var(--navy)}
 .foot{position:relative;z-index:1;text-align:center;color:var(--muted);font-size:.7rem;padding:0 16px 18px}
 .toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:8px 14px;border-radius:999px;z-index:9;font-weight:600;font-size:.85rem}
 @media(prefers-reduced-motion:reduce){.snow{display:none}html{scroll-behavior:auto}}
+
+/* v2.1 my stops & notes */
+.timeline li.mine{background:linear-gradient(90deg,#fff8e1,#fffdf6);margin:0 -12px;padding:8px 12px;border-left:3px solid #f5b301}
+.mytag{display:inline-block;font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.03em;background:#ffe9a8;color:#6b4e00;border-radius:999px;padding:1px 7px;margin-right:4px;vertical-align:1px}
+.timeline .small{font-size:.8rem;color:var(--muted);margin-top:2px}
+.mynote{font-size:.84rem;background:#fff;border:1px dashed #f0d27a;border-radius:9px;padding:6px 8px;margin-top:5px!important}
+.timeline li.mine .actions{margin-top:6px}
+.mine-actions{margin:10px 0 4px}
+.mystop-form{margin-top:10px}
+.mystop-form h4,.addtoday h4{margin:0 0 8px;font-size:.92rem}
+.leg.editing select,.leg.editing textarea{display:block;width:100%;margin-top:3px;padding:7px;border:1px solid var(--line);border-radius:9px;font:inherit;color:var(--ink);background:#fff}
+.leg.editing label.wide{grid-column:1/-1}
+.daynote{margin-top:12px}
+.minechip{margin-top:6px;font-size:.74rem;font-weight:600;color:#6b4e00;background:#fff3cd;border-radius:999px;padding:2px 8px;display:inline-block}
+.addtoday .row2{display:flex;gap:6px;flex-wrap:wrap}.addtoday select,.addtoday input{padding:7px;border:1px solid var(--line);border-radius:9px;font:inherit;color:var(--ink);background:#fff}.addtoday select{flex:1;min-width:160px}
