@@ -7,6 +7,7 @@ import { WALKS } from './data/walks.js';
 import { HISTORY } from './data/history.js';
 import { HALAL, HALAL_TIPS } from './data/halal.js';
 import { GUIDES, GUIDE_ORDER } from './data/guides.js';
+import { DECKS, PHRASES } from './data/cards.js';
 
 const view = document.getElementById('view');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -207,7 +208,7 @@ function renderDays() {
   const t = todayISO();
   const intro = t < TRIP.start ? `<p class="lead">Sixteen days, three countries, one family. Tap a day for its plan, places, walks and travel.</p>` : '';
   view.innerHTML = `<h2>🗓️ Itinerary</h2>${intro}${guideStrip()}
-    <a class="card wxchip" href="#weather"><span>🌨️</span><div><b>Weather & snow check</b><small>Amsterdam · Leiden · Utrecht · Groningen · Brussels · Ghent · Cologne · Vienna</small></div><i>›</i></a>
+    <a class="card wxchip" href="#weather"><span>🌨️</span><div><b>Weather & snow check</b><small>Frankfurt · London · Amsterdam · Leiden · Utrecht · Groningen · Brussels · Ghent · Cologne · Vienna</small></div><i>›</i></a>
     <div class="days">${DAYS.map(d => {
       const c = CITIES[d.city], st = d.stay && stayById[d.stay], first = d.stops.filter(s => s[0]).slice(0, 3);
       return `<a class="card day ${cc(d.city)} ${d.date === t ? 'is-today' : ''} ${d.date < t ? 'is-past' : ''}" href="#day/${d.date}">
@@ -258,7 +259,7 @@ function renderDay(date) {
   };
   view.innerHTML = `<div class="pager">${prev ? `<a href="#day/${prev.date}">‹ ${dayLabel(prev.date)}</a>` : '<span></span>'}<a href="#days">All days</a>${next ? `<a href="#day/${next.date}">${dayLabel(next.date)} ›</a>` : '<span></span>'}</div>
     <section class="dayhero ${cc(d.city)}"><div class="kicker">${c.flag} ${c.name} · Day ${i + 1} of ${DAYS.length}</div><h2>${dayLabel(d.date, { weekday: 'long', day: 'numeric', month: 'long' })}</h2><p>${esc(d.title)}</p></section>
-    <div class="chips daylinks">${HALAL.some(h => h.city === d.city) ? `<a class="chip" href="#halal/${d.city}">🥙 Halal food in ${c.name}</a>` : ''}${HISTORY.some(h => h.city === d.city) ? `<a class="chip" href="#history/${d.city}">📜 History of ${c.name}</a>` : ''}<a class="chip" href="#weather">🌨️ Weather</a></div>
+    <div class="chips daylinks">${HALAL.some(h => h.city === d.city) ? `<a class="chip" href="#halal/${d.city}">🥙 Halal food in ${c.name}</a>` : ''}${HISTORY.some(h => h.city === d.city) ? `<a class="chip" href="#history/${d.city}">📜 History of ${c.name}</a>` : ''}${deckById[d.city] ? `<a class="chip" href="#cards/${d.city}">🃏 ${c.name} travel cards</a>` : ''}<a class="chip" href="#phrases/${c.country === 'de' ? 'de' : 'nl'}">🗣️ Phrases</a><a class="chip" href="#weather">🌨️ Weather</a></div>
     <ol class="timeline ${cc(d.city)}">${mergedStops(d).map(x => x.mine ? myStopLi(x.s, d.date) : stop(x.s)).join('')}</ol>
     ${stopEdit && stopEdit.date === d.date ? stopForm(d.date, stopEdit.id ? myFor(d.date).find(x => x.id === stopEdit.id) : { id: '', time: '', text: stopEdit.text || '', where: '', note: '', place: stopEdit.place || '' }, d.city)
       : `<div class="actions mine-actions"><button class="btn" data-stop-add>➕ Add my stop</button><button class="btn ghost" data-day-share>📤 Share this day</button></div>`}
@@ -289,7 +290,7 @@ let placeFilter = { city: 'all', q: '' };
 function renderPlaces() {
   const cities = [...new Set(PLACES.map(p => p.city))];
   const list = PLACES.filter(p => (placeFilter.city === 'all' || p.city === placeFilter.city || (placeFilter.city === 'optional' && p.optional)) && (!placeFilter.q || (p.name + p.cat + p.about).toLowerCase().includes(placeFilter.q.toLowerCase())));
-  view.innerHTML = `<h2>📍 Places of interest</h2>${guideStrip()}
+  view.innerHTML = `<h2>📍 Places of interest</h2>${guideStrip()}<a class="card wxchip" href="#cards"><span>🃏</span><div><b>Travel cards</b><small>${DECKS.length} decks · scenic spots, soccer stadiums, Dutch & German phrases</small></div><i>›</i></a>
     <input class="search" type="search" placeholder="Search places, e.g. market, tower, museum" value="${esc(placeFilter.q)}" aria-label="Search places">
     <div class="chips"><button class="chip ${placeFilter.city === 'all' ? 'on' : ''}" data-city="all">All (${PLACES.length})</button>${cities.filter(c => !CITIES[c].optional).map(c => `<button class="chip ${placeFilter.city === c ? 'on' : ''}" data-city="${c}">${CITIES[c].flag} ${cityName(c)}</button>`).join('')}<button class="chip opt ${placeFilter.city === 'optional' ? 'on' : ''}" data-city="optional">⭐ Optional extras</button>${cities.filter(c => CITIES[c].optional).map(c => `<button class="chip ${placeFilter.city === c ? 'on' : ''}" data-city="${c}">⭐ ${cityName(c)}</button>`).join('')}</div>
     ${placeFilter.city === 'optional' || CITIES[placeFilter.city]?.optional ? `<p class="lead">Not on the plan yet: ideas you could add. Each card says which day it could fit.</p>` : ''}
@@ -363,7 +364,7 @@ function renderTransport(focus) {
 }
 
 // ---------- Weather & snow (Open-Meteo, free, no key) ----------
-const WX_PLACES = [['Amsterdam', 52.37, 4.90, 'nl'], ['Leiden', 52.16, 4.49, 'nl'], ['Utrecht', 52.09, 5.12, 'nl'], ['Groningen', 53.22, 6.57, 'nl'],
+const WX_PLACES = [['Frankfurt', 50.11, 8.68, 'de'], ['London', 51.51, -0.13, 'uk'], ['Amsterdam', 52.37, 4.90, 'nl'], ['Leiden', 52.16, 4.49, 'nl'], ['Utrecht', 52.09, 5.12, 'nl'], ['Groningen', 53.22, 6.57, 'nl'],
   ['Brussels', 50.85, 4.35, 'be'], ['Ghent', 51.05, 3.72, 'be'], ['Cologne', 50.94, 6.96, 'de'], ['Vienna', 48.21, 16.37, 'at']];
 const WX = c => c === 0 ? ['☀️', 'Clear'] : c <= 2 ? ['⛅', 'Partly cloudy'] : c === 3 ? ['☁️', 'Overcast'] : c <= 48 ? ['🌫️', 'Fog']
   : c <= 57 ? ['🌦️', 'Drizzle'] : c <= 67 ? ['🌧️', 'Rain'] : c <= 77 ? ['❄️', 'Snow'] : c <= 82 ? ['🌦️', 'Showers'] : c <= 86 ? ['🌨️', 'Snow showers'] : ['⛈️', 'Thunderstorm'];
@@ -374,7 +375,7 @@ async function loadWeather() {
   const r = await fetch(u); if (!r.ok) throw new Error('weather ' + r.status);
   let d = await r.json(); if (!Array.isArray(d)) d = [d];
   const data = { at: Date.now(), places: d.map((x, i) => ({ name: WX_PLACES[i][0], country: WX_PLACES[i][3], cur: x.current, depth: x.hourly?.snow_depth?.[0] ?? 0, daily: x.daily })) };
-  store.set('wx', data); return data;
+  store.set('wx2', data); return data;
 }
 function wxCards(data) {
   return data.places.map(p => {
@@ -387,7 +388,7 @@ function wxCards(data) {
   }).join('');
 }
 async function renderWeather(refresh = false) {
-  const cached = store.get('wx', null), fresh = cached && Date.now() - cached.at < 30 * 60e3;
+  const cached = store.get('wx2', null), fresh = cached && Date.now() - cached.at < 30 * 60e3;
   const shell = (body, note) => `<h2>🌨️ Weather & snow check</h2><p class="lead">Current weather and snow for the main places. ${note}</p>
     <div class="actions top"><button class="btn" data-wx-refresh>🔄 Refresh now</button></div><div class="grid-cards">${body}</div>
     <h2 class="sec2">❄️ Winter notes</h2><p class="lead">Special winter attractions and seasonal tips, place by place.</p>
@@ -565,13 +566,47 @@ async function openPhoto(id) {
   };
 }
 
+// ---------- Travel cards & phrase cards ----------
+const deckById = Object.fromEntries(DECKS.map(d => [d.id, d]));
+const cardsStrip = current => `<div class="chips deckchips"><a class="chip ${current ? '' : 'on'}" href="#cards">All decks</a>${DECKS.map(d => `<a class="chip ${current === d.id ? 'on' : ''}" href="#cards/${d.id}">${d.flag} ${esc(d.name)}</a>`).join('')}<a class="chip lang" href="#phrases/nl">🗣️ Dutch</a><a class="chip lang" href="#phrases/de">🗣️ German</a></div>`;
+function travelCard(c, d) {
+  const full = c.place && placeById[c.place];
+  return `<article class="tcard c-${d.country}">
+    <div class="photo tphoto" data-photo="${esc(c.photo)}" data-name="${esc(c.name)}"><span>${c.emoji}</span></div>
+    <div class="tbody"><div class="kicker">${d.flag} ${esc(d.name)}</div><h3>${c.emoji} ${esc(c.name)}</h3><p>${esc(c.what)}</p>
+    <p class="tbest">🕒 ${esc(c.best)}</p><p class="tip">💡 ${esc(c.tip)}</p>
+    <div class="actions"><a class="btn" href="${mapsUrl(c.q)}" target="_blank" rel="noopener">📍 Map</a><a class="btn ghost" href="${dirUrl(c.q)}" target="_blank" rel="noopener">🧭 Go</a>${full ? `<a class="btn ghost" href="#place/${c.place}">Full card ›</a>` : ''}</div></div></article>`;
+}
+const deckBlock = d => `<section class="deck"><div class="deckhead"><h3>${d.flag} ${esc(d.name)} <small>${d.cards.length} cards</small></h3><a class="more" href="#cards/${d.id}">Open ›</a></div><p class="muted small">${esc(d.note)}</p>
+  <div class="deckrow" tabindex="0" aria-label="${esc(d.name)} travel cards, swipe sideways">${d.cards.map(c => travelCard(c, d)).join('')}</div></section>`;
+function renderCards(id) {
+  const d = id && deckById[id];
+  view.innerHTML = `<h2>🃏 Travel cards</h2><p class="lead">Quick cards for scenic spots and places to go. Swipe sideways through each city; tap Map or Go for directions.</p>${cardsStrip(d?.id)}
+    ${d ? `<p class="muted small">${esc(d.note)}</p><div class="tgrid">${d.cards.map(c => travelCard(c, d)).join('')}</div>` : DECKS.map(deckBlock).join('')}
+    <p class="muted small">Opening hours change over Christmas and New Year: check before you go. Photos: Wikipedia.</p>`;
+  wirePhotos();
+}
+function renderPhrases(lang) {
+  const L = PHRASES[lang] || PHRASES.nl, code = PHRASES[lang] ? lang : 'nl';
+  const canSpeak = 'speechSynthesis' in window;
+  view.innerHTML = `<h2>🗣️ ${L.flag} Basic ${L.name}</h2><p class="small"><a href="#cards">← Travel cards</a></p>
+    <p class="lead">${esc(L.note)} Tap a card to flip it${canSpeak ? ', and 🔊 to hear it' : ''}.</p>
+    <div class="chips"><a class="chip ${code === 'nl' ? 'on' : ''}" href="#phrases/nl">🇳🇱 Dutch</a><a class="chip ${code === 'de' ? 'on' : ''}" href="#phrases/de">🇩🇪 German</a></div>
+    <div class="pgrid">${L.list.map(([en, ph, say], i) => `<div class="pcard c-${code}" data-i="${i}" role="button" tabindex="0" aria-label="${esc(en)}: tap to flip">
+      <div class="pin"><div class="pfront"><small>English</small><b>${esc(en)}</b><span class="hint">tap to flip ↻</span></div>
+      <div class="pback"><small>${L.name}</small><b>${esc(ph)}</b><i>“${esc(say)}”</i>${canSpeak ? `<button class="say" data-say="${esc(ph.split(' / ')[0])}" aria-label="Hear it">🔊</button>` : ''}</div></div></div>`).join('')}</div>
+    <p class="muted small">Pronunciation is a rough guide for English speakers. “kh” is a throaty sound, like clearing your throat softly.</p>`;
+  view.querySelectorAll('.pcard').forEach(c => { const flip = () => c.classList.toggle('flip'); c.onclick = e => { if (!e.target.closest('.say')) flip(); }; c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } }; });
+  view.querySelectorAll('.say').forEach(b => b.onclick = () => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(b.dataset.say); u.lang = L.voice; u.rate = 0.85; speechSynthesis.speak(u); } catch {} });
+}
+
 function toast(msg) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.append(t); setTimeout(() => t.remove(), 2200); }
 
 function route() {
   const [tab, arg] = (location.hash.slice(1) || 'days').split('/');
-  const nav = { days: 'days', day: 'days', places: 'places', place: 'places', stay: 'stay', transport: 'transport', winter: 'weather', weather: 'weather', walks: 'walks', history: 'history', halal: 'halal', guides: 'places', guide: 'places', photos: 'places' }[tab] || 'days';
+  const nav = { days: 'days', day: 'days', places: 'places', place: 'places', stay: 'stay', transport: 'transport', winter: 'weather', weather: 'weather', walks: 'walks', history: 'history', halal: 'halal', guides: 'places', guide: 'places', photos: 'places', cards: 'places', phrases: 'places' }[tab] || 'days';
   document.querySelectorAll('.tabs a').forEach(a => a.classList.toggle('on', a.dataset.tab === nav));
-  ({ day: () => renderDay(arg), places: renderPlaces, place: () => renderPlace(arg), stay: () => renderStay(arg), transport: () => renderTransport(arg), winter: () => renderWeather(), weather: () => renderWeather(), walks: () => renderWalks(arg), history: () => renderHistory(arg), halal: () => renderHalal(arg), guides: renderGuides, guide: () => renderGuide(arg), photos: () => renderPhotos(arg, location.hash.split('/')[2]) }[tab] || renderDays)();
+  ({ day: () => renderDay(arg), places: renderPlaces, place: () => renderPlace(arg), stay: () => renderStay(arg), transport: () => renderTransport(arg), winter: () => renderWeather(), weather: () => renderWeather(), walks: () => renderWalks(arg), history: () => renderHistory(arg), halal: () => renderHalal(arg), guides: renderGuides, guide: () => renderGuide(arg), photos: () => renderPhotos(arg, location.hash.split('/')[2]), cards: () => renderCards(arg), phrases: () => renderPhrases(arg) }[tab] || renderDays)();
   if (tab !== 'days' && !arg) scrollTo(0, 0); else scrollTo(0, 0);
   todayChip();
 }

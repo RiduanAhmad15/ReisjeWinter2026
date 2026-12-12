@@ -1,8 +1,8 @@
-// ReisjeWinter2026 v2.2 — keeps the app and all place/guide data on the phone for offline use.
+// ReisjeWinter2026 v2.3 — keeps the app and all place/guide data on the phone for offline use.
 // Network first (so updates arrive), falling back to the saved copy when offline.
-const CACHE = 'rw26-v2.2';
+const CACHE = 'rw26-v2.3';
 const CORE = ['./', 'index.html', 'style.css', 'app.js', 'data/trip.js', 'data/places.js', 'data/stays.js', 'data/transport.js',
-  'data/winter.js', 'data/walks.js', 'data/history.js', 'data/halal.js', 'data/guides.js'];
+  'data/winter.js', 'data/walks.js', 'data/history.js', 'data/halal.js', 'data/guides.js', 'data/cards.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
