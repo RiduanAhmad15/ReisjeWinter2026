@@ -3,7 +3,13 @@
 A phone-friendly travel app for the RIDZQ family trip, Winter Europe, 16–31 December 2026:
 Frankfurt → Cologne → Utrecht → Brussels (Ghent day trip) → Amsterdam → Groningen → Leiden → Amsterdam.
 
-## What's new in v2.3
+## What's new in v2.4
+- **Travel cards grouped Country › City › Places:** Germany, Netherlands, Belgium and ⚽ Soccer stadiums (by country). Everything starts collapsed; tap to open. Expand all / Collapse all, search, and day links open straight to that city.
+- **Munich** deck (8 cards) and the Allianz Arena stadium card: 91 cards in total.
+- **Better cards:** bigger photo, card number (1/8), ☆ My picks (saved on the phone, with a My picks filter) and an “On your plan” date when the place is in your itinerary.
+- **88 phrases each in Dutch and German** in 11 topics (basics, trains, food & halal, hotel, emergency, Christmas…), with search and Flip all. Phrases live in `public/data/phrases.js`.
+
+## What was new in v2.3
 - **🃏 Travel cards:** 15 swipeable decks with 82 quick cards (photo, what it is, best time, tip, Map / Go buttons) for Frankfurt, Cologne, Bonn, Aachen, Utrecht, Brussels, Ghent, Amsterdam, Groningen, Eindhoven, Den Haag, Delft, Rotterdam, Maastricht (new) and **soccer stadiums** (Ajax, Feyenoord, PSV, 1. FC Köln, Eintracht Frankfurt, Dortmund, Anderlecht, FC Utrecht). Header link **🃏 Cards**, a link on Places, and a link on each day.
 - **🗣️ Phrase cards:** 18 basic tourist phrases each in Dutch and German (including “Is this halal?” and “Without pork, please”). Tap to flip, 🔊 to hear it.
 - **Weather:** Frankfurt and London added to the Weather tab.

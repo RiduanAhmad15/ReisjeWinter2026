@@ -2,6 +2,13 @@
 // Card fields: name, emoji, what (one line), best (when to go), tip, q (map search), photo (Wikipedia search), place (id of a full place card, optional).
 // Opening hours change over Christmas and New Year: check before you go.
 const C = (name, emoji, what, best, tip, q, photo = q, place = null) => ({ name, emoji, what, best, tip, q, photo, place });
+const S = (land, ...a) => ({ ...C(...a), land }); // stadium card with its country
+
+export const COUNTRIES = [
+  { id: 'de', name: 'Germany', flag: '🇩🇪', decks: ['frankfurt', 'cologne', 'bonn', 'aachen', 'munich'] },
+  { id: 'nl', name: 'Netherlands', flag: '🇳🇱', decks: ['utrecht', 'amsterdam', 'groningen', 'eindhoven', 'denhaag', 'delft', 'rotterdam', 'maastricht'] },
+  { id: 'be', name: 'Belgium', flag: '🇧🇪', decks: ['brussels', 'ghent'] },
+];
 
 export const DECKS = [
   { id: 'frankfurt', name: 'Frankfurt', flag: '🇩🇪', country: 'de', note: 'Skyline city on the Main river, with a rebuilt half-timbered old town.', cards: [
@@ -33,6 +40,16 @@ export const DECKS = [
     C('Markt & Town Hall', '🏛️', 'Gothic town hall built on Charlemagne’s palace, with the Christmas market below.', 'After dark for the lights', 'Look for the Karlsbrunnen fountain in front.', 'Aachen Rathaus', 'Aachen Town Hall', 'aachenrathaus'),
     C('Elisenbrunnen', '♨️', 'Columned pavilion with warm sulphur spring water you can touch.', 'Any time', 'It smells of eggs: that is the sulphur, and it is normal.', 'Elisenbrunnen Aachen', 'Elisenbrunnen', 'printen'),
     C('Printen tasting', '🍪', 'Aachen’s spiced gingerbread biscuits, sold all over the old town.', 'Christmas market season', 'Nobis and Klein are two well-known bakeries.', 'Aachener Printen', 'Aachener Printen'),
+  ] },
+  { id: 'munich', name: 'Munich', flag: '🇩🇪', country: 'de', note: 'Bavaria’s capital: palaces, markets, a famous Christmas market and Alpine views on clear days. About 3 h 30 min by ICE from Frankfurt.', cards: [
+    C('Marienplatz & Glockenspiel', '🕰️', 'The main square, with the Neues Rathaus and its mechanical figures that dance in the tower.', 'Glockenspiel plays at 11:00 and 12:00 (also 17:00 in summer)', 'Climb the Rathaus tower (lift) or St Peter’s church (stairs) for the square from above.', 'Marienplatz München', 'Marienplatz'),
+    C('Munich Christkindlmarkt', '🎄', 'One of Germany’s oldest Christmas markets, around Marienplatz and Kaufingerstraße.', 'Late afternoon into the evening; usually ends 24 Dec', 'The Kripperlmarkt nativity market sits next to it.', 'Christkindlmarkt Marienplatz München', 'Munich Christmas market'),
+    C('Viktualienmarkt', '🧺', 'Daily open-air food market with fruit, bread, honey and spices.', 'Late morning; closed Sundays', 'Grab fresh fruit and pastries; ask stalls about ingredients.', 'Viktualienmarkt', 'Viktualienmarkt'),
+    C('Frauenkirche', '⛪', 'Twin onion-domed towers, the symbol of Munich.', 'Daytime', 'Look for the “Devil’s Footstep” in the floor by the entrance.', 'Frauenkirche München', 'Frauenkirche Munich'),
+    C('Residenz', '👑', 'Former royal palace of the Bavarian rulers with a huge treasury.', 'Rainy days; allow 2–3 hours', 'The Antiquarium hall is the highlight.', 'Residenz München', 'Munich Residenz'),
+    C('English Garden & Eisbach wave', '🏄', 'Huge city park where surfers ride a standing river wave, even in winter.', 'Daylight, near the Haus der Kunst', 'Watching the surfers is free; dress warmly.', 'Eisbachwelle München', 'Eisbach (Munich)'),
+    C('Nymphenburg Palace', '🏰', 'Baroque summer palace with frozen canals and big gardens.', 'Daytime; tram 17', 'Check winter opening times for the park buildings.', 'Schloss Nymphenburg', 'Nymphenburg Palace'),
+    C('Olympiapark & BMW Welt', '🏎️', '1972 Olympic park with a tent roof, plus BMW’s free showroom next door.', 'Afternoon; U3 to Olympiazentrum', 'BMW Welt is free and great for car fans.', 'BMW Welt München', 'BMW Welt'),
   ] },
   { id: 'utrecht', name: 'Utrecht', flag: '🇳🇱', country: 'nl', note: 'Canal city with unique two-level wharves and the Netherlands’ tallest church tower.', cards: [
     C('Dom Tower climb', '🗼', '465 steps up 112 m: the tallest church tower in the Netherlands.', 'Guided climbs only; book online', 'Not for small children or anyone afraid of narrow stairs.', 'Domtoren Utrecht', 'Dom Tower of Utrecht', 'domtoren'),
@@ -107,57 +124,15 @@ export const DECKS = [
     C('Fort Sint Pieter & caves', '🕯️', 'Hilltop fort and man-made marl caves with guided tours.', 'Book a tour time', 'Caves stay about 10 °C all year; bring a jacket.', 'Fort Sint Pieter Maastricht', 'Fort Sint Pieter'),
   ] },
   { id: 'stadiums', name: 'Soccer stadiums', flag: '⚽', country: 'sg', note: 'Stadium tours and club museums along the route. In late December the German, Dutch and Belgian leagues usually take a winter break, and tours often close 24–26 Dec and 1 Jan, so check fixtures and tour times on each club’s website.', cards: [
-    C('Johan Cruijff ArenA (Ajax)', '⚽', 'Ajax’s home and the Dutch national stadium, with a roof that closes.', 'Daily tours (book online)', 'Metro 50 or 54 to Strandvliet or a train to Amsterdam Bijlmer ArenA.', 'Johan Cruijff ArenA', 'Johan Cruijff ArenA'),
-    C('De Kuip (Feyenoord)', '🔴', 'Rotterdam’s legendary bowl, famous for its noisy atmosphere.', 'Tours on set days', 'Train to Rotterdam Stadion on match days, or a bus/tram from Centraal.', 'De Kuip Rotterdam', 'De Kuip'),
-    C('Philips Stadion (PSV)', '🔴', 'Right in the middle of Eindhoven, with the PSV museum and fan shop.', 'Check tour days', 'About 10 minutes’ walk from Eindhoven Centraal.', 'Philips Stadion Eindhoven', 'Philips Stadion'),
-    C('RheinEnergieStadion (1. FC Köln)', '🐐', 'Cologne’s stadium, home of the club with the billy-goat mascot Hennes.', 'Tours most weekends', 'Tram 1 to RheinEnergieStadion.', 'RheinEnergieStadion', 'RheinEnergieStadion'),
-    C('Deutsche Bank Park (Eintracht Frankfurt)', '🦅', 'Eintracht’s stadium in the woods, with the Eintracht Frankfurt Museum.', 'Tours and museum most days', 'S-Bahn S7/S8/S9 to Stadion, about 10 minutes from Hbf.', 'Deutsche Bank Park Frankfurt', 'Deutsche Bank Park'),
-    C('Signal Iduna Park (Dortmund)', '🟡', 'Germany’s biggest stadium and its famous “Yellow Wall”, plus the Borusseum museum.', 'Book tours ahead', 'About 1 h 10 min by train from Cologne: an optional day trip.', 'Signal Iduna Park Dortmund', 'Westfalenstadion'),
-    C('Lotto Park (RSC Anderlecht)', '🟣', 'Belgium’s most successful club, in a park in west Brussels.', 'Check tour days', 'Metro 5 to Saint-Guidon.', 'Lotto Park Anderlecht', 'Constant Vanden Stock Stadium'),
-    C('Stadion Galgenwaard (FC Utrecht)', '🔴', 'Compact, steep-sided stadium close to the centre.', 'Match days; tours are rare', 'Bus from Utrecht Centraal, about 15 minutes.', 'Stadion Galgenwaard', 'Stadion Galgenwaard'),
+    S('nl', 'Johan Cruijff ArenA (Ajax)', '⚽', 'Ajax’s home and the Dutch national stadium, with a roof that closes.', 'Daily tours (book online)', 'Metro 50 or 54 to Strandvliet or a train to Amsterdam Bijlmer ArenA.', 'Johan Cruijff ArenA', 'Johan Cruijff ArenA'),
+    S('nl', 'De Kuip (Feyenoord)', '🔴', 'Rotterdam’s legendary bowl, famous for its noisy atmosphere.', 'Tours on set days', 'Train to Rotterdam Stadion on match days, or a bus/tram from Centraal.', 'De Kuip Rotterdam', 'De Kuip'),
+    S('nl', 'Philips Stadion (PSV)', '🔴', 'Right in the middle of Eindhoven, with the PSV museum and fan shop.', 'Check tour days', 'About 10 minutes’ walk from Eindhoven Centraal.', 'Philips Stadion Eindhoven', 'Philips Stadion'),
+    S('de', 'RheinEnergieStadion (1. FC Köln)', '🐐', 'Cologne’s stadium, home of the club with the billy-goat mascot Hennes.', 'Tours most weekends', 'Tram 1 to RheinEnergieStadion.', 'RheinEnergieStadion', 'RheinEnergieStadion'),
+    S('de', 'Deutsche Bank Park (Eintracht Frankfurt)', '🦅', 'Eintracht’s stadium in the woods, with the Eintracht Frankfurt Museum.', 'Tours and museum most days', 'S-Bahn S7/S8/S9 to Stadion, about 10 minutes from Hbf.', 'Deutsche Bank Park Frankfurt', 'Deutsche Bank Park'),
+    S('de', 'Signal Iduna Park (Dortmund)', '🟡', 'Germany’s biggest stadium and its famous “Yellow Wall”, plus the Borusseum museum.', 'Book tours ahead', 'About 1 h 10 min by train from Cologne: an optional day trip.', 'Signal Iduna Park Dortmund', 'Westfalenstadion'),
+    S('be', 'Lotto Park (RSC Anderlecht)', '🟣', 'Belgium’s most successful club, in a park in west Brussels.', 'Check tour days', 'Metro 5 to Saint-Guidon.', 'Lotto Park Anderlecht', 'Constant Vanden Stock Stadium'),
+    S('de', 'Allianz Arena (FC Bayern Munich)', '🔴', 'The glowing inflatable-panel stadium of Bayern, with the FC Bayern Museum.', 'Tours most days; book ahead', 'U6 to Fröttmaning, then about 15 minutes’ walk.', 'Allianz Arena', 'Allianz Arena'),
+    S('nl', 'Stadion Galgenwaard (FC Utrecht)', '🔴', 'Compact, steep-sided stadium close to the centre.', 'Match days; tours are rare', 'Bus from Utrecht Centraal, about 15 minutes.', 'Stadion Galgenwaard', 'Stadion Galgenwaard'),
   ] },
 ];
 
-// Basic phrases. [English, phrase, how to say it (rough guide for English speakers)]
-export const PHRASES = {
-  nl: { name: 'Dutch', flag: '🇳🇱', voice: 'nl-NL', note: 'Spoken in the Netherlands and Flanders (Ghent). Most Dutch people speak excellent English, but a “dank je wel” always gets a smile.', list: [
-    ['Hello', 'Hallo / Hoi', 'HAH-loh / hoy'],
-    ['Good morning', 'Goedemorgen', 'KHOO-duh-MOR-khun'],
-    ['Thank you', 'Dank je wel', 'DAHNK yuh vel'],
-    ['Please', 'Alstublieft', 'AHL-stuu-bleeft'],
-    ['Yes / No', 'Ja / Nee', 'yah / nay'],
-    ['Excuse me / Sorry', 'Pardon / Sorry', 'par-DON / SOR-ee'],
-    ['Do you speak English?', 'Spreekt u Engels?', 'spraykt uu ENG-uls'],
-    ['How much is this?', 'Hoeveel kost dit?', 'hoo-VAYL kost dit'],
-    ['Where is the station?', 'Waar is het station?', 'vahr is ut stah-SYON'],
-    ['Where is the toilet?', 'Waar is het toilet?', 'vahr is ut twah-LET'],
-    ['Is this halal?', 'Is dit halal?', 'is dit hah-LAHL'],
-    ['Without pork, please', 'Zonder varkensvlees, alstublieft', 'ZON-der VAR-kuns-flays'],
-    ['The bill, please', 'De rekening, alstublieft', 'duh RAY-kuh-ning'],
-    ['A ticket to Amsterdam', 'Een kaartje naar Amsterdam', 'un KAHRT-yuh nahr AHM-ster-dahm'],
-    ['Help!', 'Help!', 'help'],
-    ['Goodbye', 'Dag / Tot ziens', 'dakh / tot zeens'],
-    ['Merry Christmas', 'Vrolijke kerst', 'FROH-luh-kuh kerst'],
-    ['Happy New Year', 'Gelukkig nieuwjaar', 'khuh-LUK-ukh NEE-oo-yahr'],
-  ] },
-  de: { name: 'German', flag: '🇩🇪', voice: 'de-DE', note: 'Spoken in Frankfurt, Cologne, Bonn and Aachen. English is common in cities, but less so at market stalls.', list: [
-    ['Hello', 'Hallo / Guten Tag', 'HAH-loh / GOO-ten tahk'],
-    ['Good morning', 'Guten Morgen', 'GOO-ten MOR-gen'],
-    ['Thank you', 'Danke schön', 'DAHN-kuh shurn'],
-    ['Please / You’re welcome', 'Bitte', 'BIT-tuh'],
-    ['Yes / No', 'Ja / Nein', 'yah / nine'],
-    ['Excuse me / Sorry', 'Entschuldigung', 'ent-SHOOL-di-goong'],
-    ['Do you speak English?', 'Sprechen Sie Englisch?', 'SHPREKH-en zee ENG-lish'],
-    ['How much is this?', 'Wie viel kostet das?', 'vee feel KOS-tet dahs'],
-    ['Where is the station?', 'Wo ist der Bahnhof?', 'voh ist dair BAHN-hohf'],
-    ['Where is the toilet?', 'Wo ist die Toilette?', 'voh ist dee toy-LET-tuh'],
-    ['Is this halal?', 'Ist das halal?', 'ist dahs hah-LAHL'],
-    ['Without pork, please', 'Ohne Schweinefleisch, bitte', 'OH-nuh SHVY-nuh-flysh'],
-    ['The bill, please', 'Die Rechnung, bitte', 'dee REKH-noong'],
-    ['A ticket to Cologne', 'Eine Fahrkarte nach Köln', 'EYE-nuh FAHR-kar-tuh nahkh kurln'],
-    ['Help!', 'Hilfe!', 'HIL-fuh'],
-    ['Goodbye', 'Tschüss / Auf Wiedersehen', 'chooss / owf VEE-der-zayn'],
-    ['Merry Christmas', 'Frohe Weihnachten', 'FROH-uh VY-nahkh-ten'],
-    ['Happy New Year', 'Frohes neues Jahr', 'FROH-es NOY-es yahr'],
-  ] },
-};

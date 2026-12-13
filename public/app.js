@@ -7,7 +7,8 @@ import { WALKS } from './data/walks.js';
 import { HISTORY } from './data/history.js';
 import { HALAL, HALAL_TIPS } from './data/halal.js';
 import { GUIDES, GUIDE_ORDER } from './data/guides.js';
-import { DECKS, PHRASES } from './data/cards.js';
+import { DECKS, COUNTRIES } from './data/cards.js';
+import { PHRASES, TOPICS } from './data/phrases.js';
 
 const view = document.getElementById('view');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -290,7 +291,7 @@ let placeFilter = { city: 'all', q: '' };
 function renderPlaces() {
   const cities = [...new Set(PLACES.map(p => p.city))];
   const list = PLACES.filter(p => (placeFilter.city === 'all' || p.city === placeFilter.city || (placeFilter.city === 'optional' && p.optional)) && (!placeFilter.q || (p.name + p.cat + p.about).toLowerCase().includes(placeFilter.q.toLowerCase())));
-  view.innerHTML = `<h2>📍 Places of interest</h2>${guideStrip()}<a class="card wxchip" href="#cards"><span>🃏</span><div><b>Travel cards</b><small>${DECKS.length} decks · scenic spots, soccer stadiums, Dutch & German phrases</small></div><i>›</i></a>
+  view.innerHTML = `<h2>📍 Places of interest</h2>${guideStrip()}<a class="card wxchip" href="#cards"><span>🃏</span><div><b>Travel cards</b><small>Germany · Netherlands · Belgium · soccer stadiums · Dutch & German phrases</small></div><i>›</i></a>
     <input class="search" type="search" placeholder="Search places, e.g. market, tower, museum" value="${esc(placeFilter.q)}" aria-label="Search places">
     <div class="chips"><button class="chip ${placeFilter.city === 'all' ? 'on' : ''}" data-city="all">All (${PLACES.length})</button>${cities.filter(c => !CITIES[c].optional).map(c => `<button class="chip ${placeFilter.city === c ? 'on' : ''}" data-city="${c}">${CITIES[c].flag} ${cityName(c)}</button>`).join('')}<button class="chip opt ${placeFilter.city === 'optional' ? 'on' : ''}" data-city="optional">⭐ Optional extras</button>${cities.filter(c => CITIES[c].optional).map(c => `<button class="chip ${placeFilter.city === c ? 'on' : ''}" data-city="${c}">⭐ ${cityName(c)}</button>`).join('')}</div>
     ${placeFilter.city === 'optional' || CITIES[placeFilter.city]?.optional ? `<p class="lead">Not on the plan yet: ideas you could add. Each card says which day it could fit.</p>` : ''}
@@ -566,38 +567,94 @@ async function openPhoto(id) {
   };
 }
 
-// ---------- Travel cards & phrase cards ----------
+// ---------- Travel cards (Country › City › Places) & phrase cards ----------
 const deckById = Object.fromEntries(DECKS.map(d => [d.id, d]));
-const cardsStrip = current => `<div class="chips deckchips"><a class="chip ${current ? '' : 'on'}" href="#cards">All decks</a>${DECKS.map(d => `<a class="chip ${current === d.id ? 'on' : ''}" href="#cards/${d.id}">${d.flag} ${esc(d.name)}</a>`).join('')}<a class="chip lang" href="#phrases/nl">🗣️ Dutch</a><a class="chip lang" href="#phrases/de">🗣️ German</a></div>`;
-function travelCard(c, d) {
-  const full = c.place && placeById[c.place];
-  return `<article class="tcard c-${d.country}">
+const STADIUMS = deckById.stadiums;
+const openState = new Set();              // which countries/cities are open (this visit only; all start collapsed)
+let cardQuery = '', cardPicksOnly = false;
+const picks = () => store.get('picks', {});
+const pickKey = (d, c) => d.id + '|' + c.name;
+const togglePick = k => { const p = picks(); if (p[k]) delete p[k]; else p[k] = Date.now(); store.set('picks', p); return !!p[k]; };
+const cardHay = c => (c.name + ' ' + c.what + ' ' + c.tip).toLowerCase();
+const matchCard = (d, c) => (!cardPicksOnly || picks()[pickKey(d, c)]) && (!cardQuery || cardHay(c).includes(cardQuery) || d.name.toLowerCase().includes(cardQuery));
+
+function travelCard(c, d, i, n) {
+  const full = c.place && placeById[c.place], when = c.place ? onPlan(c.place) : [], k = pickKey(d, c), picked = !!picks()[k];
+  const land = c.land ? COUNTRIES.find(x => x.id === c.land) : null;
+  return `<article class="tcard c-${c.land || d.country}">
     <div class="photo tphoto" data-photo="${esc(c.photo)}" data-name="${esc(c.name)}"><span>${c.emoji}</span></div>
-    <div class="tbody"><div class="kicker">${d.flag} ${esc(d.name)}</div><h3>${c.emoji} ${esc(c.name)}</h3><p>${esc(c.what)}</p>
-    <p class="tbest">🕒 ${esc(c.best)}</p><p class="tip">💡 ${esc(c.tip)}</p>
-    <div class="actions"><a class="btn" href="${mapsUrl(c.q)}" target="_blank" rel="noopener">📍 Map</a><a class="btn ghost" href="${dirUrl(c.q)}" target="_blank" rel="noopener">🧭 Go</a>${full ? `<a class="btn ghost" href="#place/${c.place}">Full card ›</a>` : ''}</div></div></article>`;
+    <span class="tnum">${i + 1}/${n}</span>
+    <button class="tpick ${picked ? 'on' : ''}" data-pick="${esc(k)}" aria-pressed="${picked}" aria-label="${picked ? 'Remove from' : 'Add to'} my picks: ${esc(c.name)}">${picked ? '★' : '☆'}</button>
+    <div class="tbody"><div class="kicker">${land ? land.flag + ' ' + esc(land.name) : d.flag + ' ' + esc(d.name)}</div>
+      <h3><span class="temoji">${c.emoji}</span> ${esc(c.name)}</h3>
+      ${when.length ? `<p class="onplan">🗓️ On your plan: ${when.map(w => dayLabel(w.date) + (w.time ? ' ' + w.time : '')).join(', ')}</p>` : ''}
+      <p>${esc(c.what)}</p>
+      <div class="tmeta"><p class="tbest">🕒 ${esc(c.best)}</p><p class="tip">💡 ${esc(c.tip)}</p></div>
+      <div class="actions"><a class="btn" href="${mapsUrl(c.q)}" target="_blank" rel="noopener">📍 Map</a><a class="btn ghost" href="${dirUrl(c.q)}" target="_blank" rel="noopener">🧭 Go</a>${full ? `<a class="btn ghost" href="#place/${c.place}">Full card ›</a>` : ''}</div></div></article>`;
 }
-const deckBlock = d => `<section class="deck"><div class="deckhead"><h3>${d.flag} ${esc(d.name)} <small>${d.cards.length} cards</small></h3><a class="more" href="#cards/${d.id}">Open ›</a></div><p class="muted small">${esc(d.note)}</p>
-  <div class="deckrow" tabindex="0" aria-label="${esc(d.name)} travel cards, swipe sideways">${d.cards.map(c => travelCard(c, d)).join('')}</div></section>`;
-function renderCards(id) {
-  const d = id && deckById[id];
-  view.innerHTML = `<h2>🃏 Travel cards</h2><p class="lead">Quick cards for scenic spots and places to go. Swipe sideways through each city; tap Map or Go for directions.</p>${cardsStrip(d?.id)}
-    ${d ? `<p class="muted small">${esc(d.note)}</p><div class="tgrid">${d.cards.map(c => travelCard(c, d)).join('')}</div>` : DECKS.map(deckBlock).join('')}
+const cityGroup = (key, title, note, cards) => {
+  const open = openState.has(key) || !!cardQuery || cardPicksOnly;
+  return `<details class="tcity" data-key="${esc(key)}" ${open ? 'open' : ''}><summary><span class="tc-name">${title}</span><span class="count">${cards.length} place${cards.length > 1 ? 's' : ''}</span></summary>
+    ${note ? `<p class="muted small">${esc(note)}</p>` : ''}<div class="deckrow" tabindex="0" aria-label="${esc(title)}: swipe sideways">${cards.map((x, i) => travelCard(x.c, x.d, i, cards.length)).join('')}</div></details>`;
+};
+const countryGroup = (key, flag, name, cls, cities, sub) => {
+  const total = cities.reduce((a, c) => a + c.cards.length, 0); if (!total) return '';
+  const open = openState.has(key) || !!cardQuery || cardPicksOnly;
+  return `<details class="tcountry ${cls}" data-key="${esc(key)}" ${open ? 'open' : ''}><summary><span class="flagbig">${flag}</span><span class="tc-name"><b>${esc(name)}</b><small>${sub}</small></span><span class="count">${total}</span></summary>
+    <div class="tcities">${key === 'country:stadiums' && STADIUMS ? `<p class="muted small stadnote">${esc(STADIUMS.note)}</p>` : ''}${cities.map(c => cityGroup(c.key, c.title, c.note, c.cards)).join('')}</div></details>`;
+};
+function renderCards(focus) {
+  if (focus && deckById[focus]) { const land = COUNTRIES.find(c => c.decks.includes(focus)); openState.add(land ? 'country:' + land.id : 'country:stadiums'); openState.add('city:' + focus); }
+  const nPicks = Object.keys(picks()).length, total = DECKS.reduce((a, d) => a + d.cards.length, 0);
+  const lands = COUNTRIES.map(L => {
+    const cities = L.decks.map(id => deckById[id]).filter(Boolean).map(d => ({ key: 'city:' + d.id, title: `${d.flag} ${esc(d.name)}`, note: d.note, cards: d.cards.filter(c => matchCard(d, c)).map(c => ({ c, d })) })).filter(x => x.cards.length);
+    return countryGroup('country:' + L.id, L.flag, L.name, 'c-' + L.id, cities, `${L.decks.length} cities`);
+  }).join('');
+  const stad = STADIUMS ? (() => {
+    const cities = COUNTRIES.map(L => ({ key: 'city:stadiums-' + L.id, title: `${L.flag} ${esc(L.name)}`, note: '', cards: STADIUMS.cards.filter(c => c.land === L.id && matchCard(STADIUMS, c)).map(c => ({ c, d: STADIUMS })) })).filter(x => x.cards.length);
+    return countryGroup('country:stadiums', '⚽', 'Soccer stadiums', 'c-sg', cities, 'by country');
+  })() : '';
+  view.innerHTML = `<h2>🃏 Travel cards</h2><p class="lead">${total} cards for scenic spots and places to go. Tap a country, then a city; swipe sideways through its cards. ☆ adds a card to your picks.</p>
+    <div class="tcontrols"><input class="search" type="search" placeholder="Search cards, e.g. tower, market, castle" value="${esc(cardQuery)}" aria-label="Search travel cards">
+      <div class="chips"><button class="chip ${cardPicksOnly ? 'on' : ''}" data-picks>★ My picks (${nPicks})</button><button class="chip" data-all="open">Expand all</button><button class="chip" data-all="close">Collapse all</button><a class="chip lang" href="#phrases/nl">🗣️ Dutch phrases</a><a class="chip lang" href="#phrases/de">🗣️ German phrases</a></div></div>
+    <div class="ttree">${lands}${stad}</div>
+    ${!lands && !stad ? `<p class="card muted">${cardPicksOnly ? 'No picks yet: tap ☆ on any card.' : 'No cards match your search.'}</p>` : ''}
     <p class="muted small">Opening hours change over Christmas and New Year: check before you go. Photos: Wikipedia.</p>`;
-  wirePhotos();
+  view.querySelectorAll('details[data-key]').forEach(dt => dt.addEventListener('toggle', () => {
+    if (cardQuery || cardPicksOnly) return;
+    dt.open ? openState.add(dt.dataset.key) : openState.delete(dt.dataset.key);
+    if (dt.open) dt.querySelectorAll('[data-photo]').forEach(el => io ? io.observe(el) : loadPhoto(el));
+  }));
+  view.querySelectorAll('[data-all]').forEach(b => b.onclick = () => { const open = b.dataset.all === 'open'; view.querySelectorAll('details[data-key]').forEach(dt => { dt.open = open; open ? openState.add(dt.dataset.key) : openState.delete(dt.dataset.key); }); if (open) wirePhotos(); });
+  view.querySelector('[data-picks]').onclick = () => { cardPicksOnly = !cardPicksOnly; renderCards(); };
+  view.querySelectorAll('[data-pick]').forEach(b => b.onclick = e => { e.preventDefault(); const on = togglePick(b.dataset.pick); b.classList.toggle('on', on); b.textContent = on ? '★' : '☆'; b.setAttribute('aria-pressed', on); const pc = view.querySelector('[data-picks]'); pc.textContent = `★ My picks (${Object.keys(picks()).length})`; toast(on ? 'Added to my picks' : 'Removed from my picks'); });
+  const s = view.querySelector('.search'); s.oninput = () => { cardQuery = s.value.trim().toLowerCase(); const pos = s.selectionStart; renderCards(); const n = view.querySelector('.search'); n.focus(); n.setSelectionRange(pos, pos); };
+  // Only load photos for cards that are visible (inside open groups).
+  view.querySelectorAll('details[open] [data-photo]').forEach(el => io ? io.observe(el) : loadPhoto(el));
+  if (focus) view.querySelector(`details[data-key="city:${focus}"]`)?.scrollIntoView({ block: 'start' });
 }
+
+let phraseQuery = '';
+const phraseOpen = new Set(['basics']);
 function renderPhrases(lang) {
-  const L = PHRASES[lang] || PHRASES.nl, code = PHRASES[lang] ? lang : 'nl';
-  const canSpeak = 'speechSynthesis' in window;
-  view.innerHTML = `<h2>🗣️ ${L.flag} Basic ${L.name}</h2><p class="small"><a href="#cards">← Travel cards</a></p>
-    <p class="lead">${esc(L.note)} Tap a card to flip it${canSpeak ? ', and 🔊 to hear it' : ''}.</p>
-    <div class="chips"><a class="chip ${code === 'nl' ? 'on' : ''}" href="#phrases/nl">🇳🇱 Dutch</a><a class="chip ${code === 'de' ? 'on' : ''}" href="#phrases/de">🇩🇪 German</a></div>
-    <div class="pgrid">${L.list.map(([en, ph, say], i) => `<div class="pcard c-${code}" data-i="${i}" role="button" tabindex="0" aria-label="${esc(en)}: tap to flip">
+  const code = PHRASES[lang] ? lang : 'nl', L = PHRASES[code], canSpeak = 'speechSynthesis' in window;
+  const all = TOPICS.flatMap(([t]) => L.topics[t] || []), q = phraseQuery.toLowerCase();
+  const card = ([en, ph, say], k) => `<div class="pcard c-${code}" role="button" tabindex="0" aria-label="${esc(en)}: tap to flip">
       <div class="pin"><div class="pfront"><small>English</small><b>${esc(en)}</b><span class="hint">tap to flip ↻</span></div>
-      <div class="pback"><small>${L.name}</small><b>${esc(ph)}</b><i>“${esc(say)}”</i>${canSpeak ? `<button class="say" data-say="${esc(ph.split(' / ')[0])}" aria-label="Hear it">🔊</button>` : ''}</div></div></div>`).join('')}</div>
-    <p class="muted small">Pronunciation is a rough guide for English speakers. “kh” is a throaty sound, like clearing your throat softly.</p>`;
+      <div class="pback"><small>${L.name}</small><b>${esc(ph)}</b><i>“${esc(say)}”</i>${canSpeak ? `<button class="say" data-say="${esc(ph.split(' / ')[0])}" aria-label="Hear it">🔊</button>` : ''}</div></div></div>`;
+  view.innerHTML = `<h2>🗣️ ${L.flag} Basic ${L.name} <small class="count">${all.length} phrases</small></h2><p class="small"><a href="#cards">← Travel cards</a></p>
+    <p class="lead">${esc(L.note)} Tap a card to flip it${canSpeak ? ', and 🔊 to hear it' : ''}.</p>
+    <div class="chips"><a class="chip ${code === 'nl' ? 'on' : ''}" href="#phrases/nl">🇳🇱 Dutch</a><a class="chip ${code === 'de' ? 'on' : ''}" href="#phrases/de">🇩🇪 German</a><button class="chip" data-flipall>↻ Flip all open</button><button class="chip" data-pall="open">Expand all</button><button class="chip" data-pall="close">Collapse all</button></div>
+    <input class="search" type="search" placeholder="Search phrases, e.g. halal, train, toilet" value="${esc(phraseQuery)}" aria-label="Search phrases">
+    ${TOPICS.map(([t, ic, title]) => { const list = (L.topics[t] || []).filter(p => !q || (p[0] + ' ' + p[1]).toLowerCase().includes(q)); if (!list.length) return '';
+      return `<details class="ptopic" data-t="${t}" ${q || phraseOpen.has(t) ? 'open' : ''}><summary><span>${ic} ${esc(title)}</span><span class="count">${list.length}</span></summary><div class="pgrid">${list.map(card).join('')}</div></details>`; }).join('') || '<p class="card muted">No phrases match.</p>'}
+    <p class="muted small">Pronunciation is a rough guide for English speakers. “kh” is a soft throaty sound; “ur” is like the “u” in “fur”.</p>`;
   view.querySelectorAll('.pcard').forEach(c => { const flip = () => c.classList.toggle('flip'); c.onclick = e => { if (!e.target.closest('.say')) flip(); }; c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } }; });
   view.querySelectorAll('.say').forEach(b => b.onclick = () => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(b.dataset.say); u.lang = L.voice; u.rate = 0.85; speechSynthesis.speak(u); } catch {} });
+  view.querySelectorAll('.ptopic').forEach(dt => dt.addEventListener('toggle', () => { if (!phraseQuery) dt.open ? phraseOpen.add(dt.dataset.t) : phraseOpen.delete(dt.dataset.t); }));
+  view.querySelector('[data-flipall]').onclick = () => view.querySelectorAll('details[open] .pcard').forEach(c => c.classList.toggle('flip'));
+  view.querySelectorAll('[data-pall]').forEach(b => b.onclick = () => view.querySelectorAll('.ptopic').forEach(dt => { dt.open = b.dataset.pall === 'open'; }));
+  const s = view.querySelector('.search'); s.oninput = () => { phraseQuery = s.value.trim(); const pos = s.selectionStart; renderPhrases(code); const n = view.querySelector('.search'); n.focus(); n.setSelectionRange(pos, pos); };
 }
 
 function toast(msg) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.append(t); setTimeout(() => t.remove(), 2200); }

@@ -183,3 +183,39 @@ details summary{cursor:pointer;font-weight:600;color:var(--navy)}
 .pback i{font-size:.78rem;color:var(--muted)}.hint{font-size:.66rem;color:var(--muted)}
 .say{border:0;background:#fff;border-radius:999px;padding:2px 9px;cursor:pointer;font-size:.9rem;box-shadow:0 1px 4px #0002}
 @media (prefers-reduced-motion:reduce){.pin{transition:none}}
+
+/* ===== v2.4 grouped travel cards, enhanced cards, phrase topics ===== */
+.tcontrols .search{margin-bottom:8px}
+.stadnote{margin:6px 4px 10px}
+.ttree{display:flex;flex-direction:column;gap:10px}
+details>summary{list-style:none;cursor:pointer}details>summary::-webkit-details-marker{display:none}
+.tcountry{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:0 3px 14px #1b324b0d;overflow:hidden;border-left:6px solid var(--accent)}
+.tcountry>summary{display:flex;align-items:center;gap:12px;padding:14px 14px 14px 12px;background:linear-gradient(90deg,var(--accent-soft),#fff 70%)}
+.tcountry>summary .flagbig{font-size:1.8rem;line-height:1}
+.tc-name{flex:1;display:flex;flex-direction:column;line-height:1.2}
+.tc-name b{font:700 1.15rem Fraunces,serif;color:var(--navy)}.tc-name small{font-size:.72rem;color:var(--muted)}
+.count{font:700 .72rem Inter,sans-serif;background:var(--navy);color:#fff;border-radius:999px;padding:2px 8px;min-width:22px;text-align:center}
+details>summary::after{content:"›";font-size:1.3rem;color:var(--muted);transition:transform .2s;margin-left:4px}
+details[open]>summary::after{transform:rotate(90deg)}
+.tcities{padding:4px 10px 10px;display:flex;flex-direction:column;gap:6px}
+.tcity{border:1px solid var(--line);border-radius:12px;background:var(--snow)}
+.tcity>summary{display:flex;align-items:center;gap:8px;padding:10px 12px;font-weight:700;color:var(--navy)}
+.tcity>summary .tc-name{font-size:.98rem}
+.tcity>p{margin:0 12px 4px}
+.tcity .deckrow{padding:6px 10px 12px}
+.tcard{position:relative;transition:transform .15s,box-shadow .15s}
+.tcard:hover{transform:translateY(-2px);box-shadow:0 8px 22px #1b324b1c}
+.tcard .tphoto{height:150px;position:relative}
+.tcard .tphoto::after{content:"";position:absolute;inset:auto 0 0 0;height:50%;background:linear-gradient(transparent,#0006);pointer-events:none}
+.tcard .tphoto .credit{z-index:1}
+.tnum{position:absolute;top:8px;left:8px;background:#fffd;border-radius:999px;padding:1px 8px;font:700 .68rem Inter,sans-serif;color:var(--navy);z-index:2}
+.tpick{position:absolute;top:6px;right:6px;z-index:2;width:34px;height:34px;border-radius:50%;border:0;background:#fffe;font-size:1.15rem;line-height:1;color:#b08900;cursor:pointer;box-shadow:0 2px 6px #0002}
+.tpick.on{background:var(--be);color:#3a2a00}
+.temoji{display:inline-block;width:1.4em}
+.onplan{background:var(--blue-soft);color:var(--navy);border-radius:8px;padding:3px 8px;font-size:.75rem!important;font-weight:600}
+.tmeta{display:flex;flex-direction:column;gap:2px;margin-top:2px}
+.ptopic{background:#fff;border:1px solid var(--line);border-radius:14px;margin:0 0 8px;box-shadow:0 2px 8px #1b324b0a}
+.ptopic>summary{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 14px;font-weight:700;color:var(--navy)}
+.ptopic>summary>span:first-child{flex:1}
+.ptopic .pgrid{padding:0 10px 10px;margin:0}
+h2 .count{vertical-align:middle;font-size:.68rem}
