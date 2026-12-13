@@ -265,3 +265,18 @@ main>.small a,main>p a{color:var(--ln)}
 .ggrid .gbtn.gphoto{margin-top:8px;flex-direction:row;min-height:44px;width:100%;background:linear-gradient(90deg,#4f81b5,#2f5d8a);color:#fff;border-bottom-color:#1b324b;font:700 .92rem Inter,sans-serif}
 @media (min-width:600px){.ggrid .gbtn{min-height:88px}.ggrid .gbtn b{font-size:1rem}}
 .sec.light{color:var(--hd)}
+
+/* ===== v2.6 editable plan ===== */
+.plan-acts{margin-top:4px;gap:6px;opacity:.75}
+.plan-acts .btn.small{padding:3px 9px;font-size:.72rem}
+.timeline li.edited{background:linear-gradient(90deg,#eaf4ff,#f8fbff);margin:0 -12px;padding:8px 12px;border-left:3px solid #2f7fd8}
+.edtag{background:#d7e9ff;color:#174a86}
+.edchip{background:#e3efff;color:#174a86;margin-left:4px}
+.timeline li.planli{display:block;border:0;padding:4px 0}
+.planform textarea{width:100%}
+.removed summary{cursor:pointer;font-weight:600}
+.removed ul{list-style:none;margin:8px 0 0;padding:0}
+.removed li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #eef3f8;font-size:.86rem;color:#5a6b7d;text-decoration:line-through}
+.removed li .btn{text-decoration:none}
+.removed time{font-weight:700;margin-right:4px}
+.linkbtn{background:none;border:0;padding:0 2px;color:inherit;text-decoration:underline;cursor:pointer;font:inherit}

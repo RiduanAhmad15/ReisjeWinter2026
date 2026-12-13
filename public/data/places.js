@@ -474,6 +474,12 @@ const ALL = [
     'Usually only open in the warmer months: in December it may be closed.'),
 
   // ---------- Leiden ----------
+  P('leidenxmas', 'leiden', 'Leiden Christmas market', 'Christmas market', '🎄', 'Hooglandse Kerkgracht Leiden',
+    'Leiden’s nostalgic Christmas market along the Hooglandse Kerkgracht, part of the Winter Wonder Weeks. 2026 dates: 11–13 and 17–20 Dec; Sunday 20 Dec 13:00–18:00 is the last day.',
+    'Hooglandse Kerkgracht, 2312 Leiden',
+    'From Utrecht Centraal: train to Leiden Centraal (about 40 minutes), then walk about 15 minutes.',
+    'Market stalls, then the canal lights on the Nieuwe Rijn and Rapenburg and dinner (halal take-aways on Steenstraat).',
+    'The market closes at 18:00 on Sunday: aim to arrive by 15:30.'),
   P('burcht', 'leiden', 'Burcht van Leiden', 'Fortress / viewpoint', '🏰', 'Burcht van Leiden',
     'A round fortress on an old artificial mound in the city centre, about 1,000 years old, with views over the rooftops.',
     'Burgsteeg 14, 2312 JS Leiden',
@@ -617,6 +623,24 @@ const ALL = [
     'Watch a clog being carved by machine in minutes; taste cheeses.',
     'Free to watch; shops are tempting, so set a souvenir budget.'),
   // ---------- v2.0: more Cologne ----------
+  P('kolncard', 'cologne', 'KölnCard & Bonn ticket', 'Ticket', '🎫', 'Köln Hauptbahnhof',
+    'Group KölnCard: free buses, trams and U-Bahn inside Köln for up to 5 people, plus museum and restaurant discounts. €19 for 24 hours or €38 for 48 hours, from first use. It does not cover Bonn.',
+    'KölnTourismus, Kardinal-Höffner-Platz 1 (by the Cathedral), DB/KVB ticket machines, or the VRS app',
+    'Buy it on arrival at Köln Hbf on 18 Dec (about 14:00); a 48h card then runs to about 14:00 on 20 Dec.',
+    'For Bonn on 19 Dec buy a VRS 24-hour ticket for 5 people at the Köln ↔ Bonn fare level (VRS app or ticket machine). Check whether it also covers Köln trips that day: if so, a 24h KölnCard (18 → 19 Dec) plus the Bonn ticket may cost less than the 48h card.',
+    'Write all 5 names on the card if asked; keep it with you for the discounts.'),
+  P('ditib', 'cologne', 'DITIB Central Mosque (Zentralmoschee)', 'Mosque', '🕌', 'Cologne Central Mosque',
+    'Germany’s largest mosque, opened in 2018 and designed by Paul and Gottfried Böhm, with a glass-and-concrete dome and two 55 m minarets. Open for the five daily prayers.',
+    'Venloer Straße 160, 50823 Köln (Ehrenfeld)',
+    'From the Mediapark hotel: taxi about 10 minutes, or walk about 25 minutes. Trams 3 and 4 stop nearby.',
+    'Pray Asr and Maghrib; the public guided tour runs Wed and Fri–Sun at 15:15 (check the mosque’s website).',
+    'Sunset is about 16:30 in mid-December. Modest dress; women bring a headscarf.'),
+  P('venloer', 'cologne', 'Venloer Straße, Ehrenfeld', 'Food street', '🥙', 'Venloer Straße Köln Ehrenfeld',
+    'Ehrenfeld’s long main street, lined with Turkish grills, bakeries, Arabic restaurants and grocers, a few minutes from the Central Mosque.',
+    'Venloer Straße, 50823 Köln (Ehrenfeld)',
+    'Walk from the mosque; trams 3 and 4 run along it back towards the centre.',
+    'Dinner after Maghrib, then Turkish sweets for dessert.',
+    'Check each place for halal signs; Zabihah and HalalTrip list current options.'),
   P('grossmartin', 'cologne', 'Groß St. Martin & Fischmarkt', 'Church / old town', '⛪', 'Great St. Martin Church Cologne',
     'A Romanesque church from the 12th century whose square tower with four turrets dominates the riverside old town. Rebuilt after the Second World War; the colourful houses of the Fischmarkt sit at its feet.',
     'An Groß St. Martin 9, 50667 Köln',
@@ -774,11 +798,23 @@ const ALL = [
     'See his last piano and ear trumpets; listen in the chamber-music room.',
     'Check holiday opening times.'),
   P('bonnmarket', 'bonn', 'Bonn Minster & Christmas market', 'Christmas market', '🎄', 'Bonn Minster Münsterplatz',
-    'The Romanesque Bonn Minster stands above the city’s Christmas market, with 160+ stalls across the old town. Runs 18 Nov–23 Dec 2026, from 12:00.',
+    'The Romanesque Bonn Minster stands above the city’s Christmas market, with 160+ stalls across the old town. Runs 18 Nov–23 Dec 2026: stalls daily 11:00–20:00, food and drinks from 12:00.',
     'Münsterplatz, 53111 Bonn',
     '5 minutes’ walk from Bonn Hbf.',
     'Walk from Münsterplatz to the rococo Old Town Hall on the Markt.',
     'Bonn was West Germany’s capital from 1949 to 1990: the Haus der Geschichte museum is free.'),
+  P('bonnrathaus', 'bonn', 'Old Town Hall (Altes Rathaus)', 'Landmark', '🏛️', 'Altes Rathaus Bonn',
+    'A pink-and-gold rococo town hall from 1737 on Bonn’s Markt square, where visiting presidents waved from the steps when Bonn was the capital.',
+    'Markt 2, 53111 Bonn',
+    'About 5 minutes’ walk from the Minster or the Beethoven-Haus.',
+    'Photo from the square, then wander the market stalls on the Markt.',
+    'Bonn was West Germany’s capital from 1949 to 1990.'),
+  P('altezoll', 'bonn', 'Alter Zoll (Rhine bastion)', 'Viewpoint', '🌊', 'Alter Zoll Bonn',
+    'An old city bastion with cannons above the Rhine, looking across to the Siebengebirge hills.',
+    'Brassertufer, 53111 Bonn',
+    'About 5 minutes’ walk from the Old Town Hall.',
+    'A quick river view before heading back to Bonn Hbf.',
+    'Windy in winter: hats and gloves.'),
   // ---------- Rotterdam (optional) ----------
   P('markthal', 'rotterdam', 'Markthal', 'Food hall / landmark', '🌽', 'Markthal Rotterdam',
     'A giant horseshoe-shaped market hall (2014) with flats in its arch and a vast, colourful mural of fruit and flowers on the ceiling.',
@@ -875,5 +911,5 @@ const ALL = [
     'Closed on Sundays.')
 ];
 
-const EXTRA_CITIES = ['gouda', 'zaanse', 'bonn', 'rotterdam', 'eindhoven', 'amersfoort', 'vienna'];
+const EXTRA_CITIES = ['aachen', 'monschau', 'gouda', 'zaanse', 'rotterdam', 'eindhoven', 'amersfoort', 'vienna'];
 export const PLACES = ALL.map(p => EXTRA_CITIES.includes(p.city) ? { ...p, optional: true } : p);

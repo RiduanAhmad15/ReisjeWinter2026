@@ -12,17 +12,17 @@ export const WALKS = [
       ['kaiserdom', 'St Bartholomew’s Cathedral', 'Frankfurter Dom, Domplatz 1, Frankfurt', 50.1106, 8.6855],
       ['mainriver', 'Eiserner Steg (river view)', 'Eiserner Steg, Frankfurt', 50.1083, 8.6812],
       ['stay:frankfurt', 'Back to the hotel along the Main', 'Scandic Frankfurt Museumsufer, Wilhelm-Leuschner-Straße 44, Frankfurt', 50.1059, 8.6688]] },
-  { id: 'cgn-cathedral', city: 'cologne', days: ['2026-12-18', '2026-12-20'], title: 'Cathedral, bridge & old-town markets',
-    note: 'Cathedral, Hohenzollern Bridge, the old town squares and the Angels’ Market. Taxi back to the Mediapark hotel if feet are tired.',
+  { id: 'cgn-cathedral', city: 'cologne', days: ['2026-12-18'], title: 'Cathedral, bridge & old-town markets',
+    note: 'Evening loop after the mosque: Hohenzollern Bridge, the Cathedral market and the old town’s Heinzels market. Taxi back to the Mediapark hotel if feet are tired.',
     stops: [
       ['stay:cologne', 'NH Collection Köln Mediapark (hotel)', 'NH Collection Köln Mediapark, Im Mediapark 8b, Köln', 50.9483, 6.9445],
       ['koelnerdom', 'Cologne Cathedral', 'Kölner Dom, Köln', 50.9413, 6.9583],
       ['hohenzollern', 'Hohenzollern Bridge', 'Hohenzollernbrücke, Köln', 50.9413, 6.9653],
       ['domxmas', 'Cathedral Christmas Market (Roncalliplatz)', 'Roncalliplatz, Köln', 50.9405, 6.9580],
       ['altermarkt', 'Alter Markt', 'Alter Markt, Köln', 50.9384, 6.9597],
-      ['engel', 'Markt der Engel (Neumarkt)', 'Neumarkt, Köln', 50.9357, 6.9476],
+      ['heinzels', 'Heinzels Wintermärchen (Heumarkt)', 'Heumarkt, Köln', 50.9362, 6.9601],
       ['stay:cologne', 'Back to the hotel', 'NH Collection Köln Mediapark, Im Mediapark 8b, Köln', 50.9483, 6.9445]] },
-  { id: 'cgn-rhine', city: 'cologne', days: [], extra: true, title: 'Museum, Rhine, Belgian Quarter & Heinzels',
+  { id: 'cgn-rhine', city: 'cologne', days: ['2026-12-19'], title: 'Museum, Rhine, Belgian Quarter & Heinzels',
     note: 'A longer day loop. Use U-Bahn 12/15 between the Ring stops if it gets cold or late.',
     stops: [
       ['ludwig', 'Museum Ludwig / cathedral tower', 'Museum Ludwig, Köln', 50.9408, 6.9606],
@@ -31,6 +31,15 @@ export const WALKS = [
       ['belgian', 'Belgian Quarter (Brüsseler Platz)', 'Brüsseler Platz, Köln', 50.9369, 6.9339],
       ['nikolausdorf', 'Nikolausdorf, Rudolfplatz', 'Rudolfplatz, Köln', 50.9363, 6.9384],
       ['heinzels', 'Heinzels Wintermärchen (Heumarkt)', 'Heumarkt, Köln', 50.9362, 6.9601]] },
+  { id: 'bonn', city: 'bonn', days: ['2026-12-19'], title: 'Bonn: Minster, Beethoven & Christmas market',
+    note: 'A compact morning loop from Bonn Hbf through the Christmas market to Beethoven’s birthplace and the Rhine, back in time for the 14:00 train.',
+    stops: [
+      [null, 'Bonn Hbf', 'Bonn Hauptbahnhof', 50.7320, 7.0970],
+      ['bonnmarket', 'Bonn Minster & Münsterplatz', 'Bonner Münster', 50.7340, 7.0995],
+      ['beethovenhaus', 'Beethoven-Haus', 'Beethoven-Haus Bonn, Bonngasse 20', 50.7375, 7.1017],
+      ['bonnrathaus', 'Old Town Hall & Markt', 'Altes Rathaus Bonn', 50.7357, 7.1022],
+      ['altezoll', 'Alter Zoll (Rhine view)', 'Alter Zoll Bonn', 50.7345, 7.1070],
+      [null, 'Back to Bonn Hbf', 'Bonn Hauptbahnhof', 50.7320, 7.0970]] },
   { id: 'utr-dom', city: 'utrecht', days: ['2026-12-20'], title: 'Dom Tower & canals',
     note: 'Short and easy: from the station hotel down the Oudegracht to the Dom, then the quiet Nieuwegracht.',
     stops: [
@@ -103,7 +112,7 @@ export const WALKS = [
       ['vismarkt', 'Vismarkt', 'Vismarkt, Groningen', 53.2170, 6.5650],
       ['folkingestraat', 'Folkingestraat', 'Folkingestraat, Groningen', 53.2155, 6.5665],
       ['groningermuseum', 'Groninger Museum & station', 'Groninger Museum', 53.2124, 6.5664]] },
-  { id: 'leiden', city: 'leiden', days: ['2026-12-28'], title: 'Leiden old town',
+  { id: 'leiden', city: 'leiden', days: ['2026-12-20', '2026-12-28'], title: 'Leiden old town',
     note: 'A loop from Leiden Centraal past the windmill, up the Burcht and along the Rapenburg.',
     stops: [
       [null, 'Leiden Centraal station', 'Leiden Centraal', 52.1660, 4.4818],
@@ -122,8 +131,8 @@ export const WALKS = [
       ['mauritshuis', 'Mauritshuis', 'Mauritshuis, Den Haag', 52.0804, 4.3143],
       [null, 'Noordeinde Palace', 'Paleis Noordeinde, Den Haag', 52.0820, 4.3065],
       ['peacepalace', 'Peace Palace', 'Vredespaleis, Den Haag', 52.0865, 4.2955]] },
-  { id: 'delft', city: 'delft', days: ['2026-12-25'], title: 'Delft: churches, Vermeer & Delft Blue',
-    note: 'A loop from Delft station through the old town to the Oostpoort gate. On 25 Dec museums and churches are closed, so this walk is all outdoors.',
+  { id: 'delft', city: 'delft', days: ['2026-12-21'], title: 'Delft: churches, Vermeer & Delft Blue',
+    note: 'A loop from Delft station through the old town to the Oostpoort gate. On the 21 Dec afternoon, after Den Haag; end at Delft station for the train back to Utrecht.',
     stops: [
       [null, 'Delft station', 'Station Delft', 52.0067, 4.3563],
       ['oudekerk', 'Oude Kerk', 'Oude Kerk, Delft', 52.0128, 4.3555],
@@ -157,7 +166,7 @@ export const WALKS = [
       ['zaanseschans', 'Windmills on the Kalverringdijk', 'Kalverringdijk, Zaandam', 52.4746, 4.8166],
       [null, 'Back to the station', 'Station Zaandijk Zaanse Schans', 52.4641, 4.8150]] },
   // ---------- v2.0 additions ----------
-  { id: 'monschau', city: 'monschau', days: ['2026-12-19'], title: 'Monschau: half-timbered houses & Christmas market',
+  { id: 'monschau', city: 'monschau', days: [], optional: true, title: 'Monschau: half-timbered houses & Christmas market',
     note: 'A short loop from the bus stop through the old town along the Rur, up towards the castle view and back.',
     stops: [
       [null, 'Monschau Altstadt bus stop', 'Monschau Altstadt Bushaltestelle', 50.5560, 6.2420],
@@ -166,7 +175,7 @@ export const WALKS = [
       ['monschauburg', 'Castle viewpoint', 'Burg Monschau', 50.5555, 6.2372],
       ['senfmuehle', 'Mustard mill (Senfmühle)', 'Historische Senfmühle Monschau', 50.5529, 6.2383],
       [null, 'Back to the bus stop', 'Monschau Altstadt Bushaltestelle', 50.5560, 6.2420]] },
-  { id: 'aachen', city: 'aachen', days: ['2026-12-19'], title: 'Aachen: Charlemagne’s city & Christmas market',
+  { id: 'aachen', city: 'aachen', days: [], optional: true, title: 'Aachen: Charlemagne’s city & Christmas market',
     note: 'From the bus back from Monschau to the cathedral, treasury and market lanes, then down to the station.',
     stops: [
       [null, 'Aachen Bushof', 'Aachen Bushof', 50.7779, 6.0915],
@@ -176,7 +185,7 @@ export const WALKS = [
       ['aachenrathaus', 'Town Hall & Markt', 'Aachener Rathaus', 50.7763, 6.0838],
       ['aachenmarket', 'Christmas market lanes (Münsterplatz)', 'Münsterplatz Aachen', 50.7752, 6.0849],
       [null, 'Aachen Hbf', 'Aachen Hbf', 50.7678, 6.0911]] },
-  { id: 'cgn-river', city: 'cologne', days: [], extra: true, title: 'Scenic extra: Rhine harbour & Chocolate Museum',
+  { id: 'cgn-river', city: 'cologne', days: ['2026-12-19'], title: 'Scenic extra: Rhine harbour & Chocolate Museum',
     note: 'If you have a free hour or two: south along the Rhine past Groß St. Martin to the Chocolate Museum and the Crane Houses.',
     stops: [
       ['koelnerdom', 'Cologne Cathedral', 'Kölner Dom, Köln', 50.9413, 6.9583],

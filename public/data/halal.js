@@ -17,7 +17,7 @@ export const HALAL = [
     ['Du Liban – Libanon Restaurant', 'Lebanese', 'Weserstraße 17, Frankfurt', 'Listed as halal', 'Mixed grills and mezze, near the station; takes reservations.'],
     ['Central Grill', 'Turkish', 'Münchener Str. 17, Frankfurt', 'Staff confirmed halal; listed fully halal', 'Quick kebab plates.'],
     ['Yam Yam Döner', 'Middle Eastern', 'Holzgrabenstraße 11, Frankfurt', 'Halal sign displayed; fully halal ✅', 'Near the Zeil and the cathedral: handy on the old-town day.']] },
-  { city: 'cologne', intro: 'Halal places cluster on Weidengasse/Eigelstein (north of the station), around Neumarkt and in the old town.', places: [
+  { city: 'cologne', intro: 'Halal places cluster on Weidengasse/Eigelstein (north of the station), around Neumarkt and in the old town. On 18 Dec, Venloer Straße in Ehrenfeld (by the Central Mosque) is lined with Turkish and Arabic restaurants: check for halal signs.', places: [
     ['Halet Al Sham', 'Syrian / Arabic', 'An St. Agatha 33, Köln', 'Halal; no alcohol ✅', 'Between the cathedral and Neumarkt. Mon–Sat 11:00–22:00 (closed Sundays).'],
     ['Hayati', 'Middle Eastern', 'Severinstraße 52c, Köln', 'Halal certificate on file ✅', 'South old town.'],
     ['Öz Urfali', 'Turkish charcoal grill', 'Weidengasse 35, Köln', 'Halal sign displayed; no alcohol ✅', 'North of the station, open late.'],
@@ -27,6 +27,7 @@ export const HALAL = [
     ['Taj Mahal', 'Indian / Pakistani', 'Weberstraße 2, Aachen', 'Menu states halal; no alcohol ✅', 'Family-run; good for a sit-down dinner before the train.'],
     ['Mo', 'Burgers & sandwiches', 'Franzstraße 15, Aachen', 'Advertises halal', 'Fast option near the centre, daily 11:00–22:00.']] },
   { city: 'monschau', intro: 'No halal-certified restaurants were found in Monschau. Plan lunch around fish, vegetarian dishes, waffles and crêpes, or eat a proper halal meal in Aachen before or after.', places: [] },
+  { city: 'bonn', intro: 'Look for Turkish and Arabic places with halal signs around Bonn Hbf and the pedestrian streets; Zabihah and HalalTrip list current options.', places: [] },
   { city: 'utrecht', intro: 'There is a halal Lebanese restaurant right beside your hotel at Catharijne Esplanade.', places: [
     ['Comptoir Libanais', 'Lebanese', 'Catharijne Esplanade 49, Utrecht', 'Menu states halal; listed fully halal (alcohol served)', 'Next to the Crowne Plaza: easy arrival-day dinner.'],
     ['India Port', 'Indian', 'Oudegracht aan de Werf 144, Utrecht', 'Staff confirmed halal (alcohol served)', 'In a wharf cellar on the Oudegracht.'],
@@ -51,9 +52,9 @@ export const HALAL = [
     ['Halal Fried Chicken', 'Fried chicken', 'Keizersgracht 391A, Amsterdam', 'Halal sign; no alcohol ✅', 'Canal ring, near the Nine Streets.'],
     ['Istanbul', 'Turkish', 'Nieuwendijk 51, Amsterdam', 'Halal certificate displayed; fully halal ✅', 'Opposite Centraal Station.'],
     ['Crystal', 'Grill & shawarma', 'Leidsestraat, Amsterdam', 'Halal sign displayed', 'Just off the Prinsengracht.']] },
-  { city: 'delft', intro: 'Few halal places in Delft’s old centre, and many restaurants are closed or fully booked on Christmas Day. Book ahead, or eat halal in Amsterdam that evening.', places: [
+  { city: 'delft', intro: 'Few halal places in Delft’s old centre: eat lunch in Den Haag on 21 Dec, or dinner in Utrecht or Leiden afterwards.', places: [
     ['Dhaba', 'Indian / Pakistani', 'Brassersplein 1, Delft', 'Halal certificate displayed (alcohol served)', 'About 2–3 km from the centre (Technopolis area); check Christmas opening.']] },
-  { city: 'zwolle', intro: 'For the café stop, choose fish, vegetarian dishes or pastries, or take a halal lunch from Schiphol or Amsterdam.', places: [] },
+  { city: 'zwolle', intro: 'For the café stop, choose fish, vegetarian dishes or pastries, or take a halal lunch from Amsterdam.', places: [] },
   { city: 'groningen', intro: 'Fewer halal restaurants in the centre than in the bigger cities. A halal supermarket is close by for supplies.', places: [
     ['Nazar Supermarkt', 'Halal supermarket', 'Boterdiep 49B, Groningen', 'Halal sign; fully halal', 'Turkish, Moroccan and Asian products, fresh halal meat. About 10 min walk north of the Grote Markt.']] },
   { city: 'leiden', intro: 'Halal take-aways cluster on Steenstraat and Stationsweg, on the walk from Leiden Centraal into town.', places: [

@@ -191,12 +191,24 @@ function stopForm(date, st, city) {
 function dayAsText(d) {
   const mine = myFor(d.date), note = dayNotes()[d.date];
   const items = mergedStops(d).map(x => x.mine ? `${x.time || '•'}  📝 ${x.s.text}${x.s.where ? ' (' + x.s.where + ')' : ''}${x.s.note ? '\n      ' + x.s.note : ''}` : `${x.time || '•'}  ${x.s[1]}`);
-  return `🗓️ ${dayLabel(d.date, { weekday: 'long', day: 'numeric', month: 'long' })} · ${cityName(d.city)}\n${d.title}\n\n${items.join('\n')}${note?.trim() ? '\n\n📝 Notes: ' + note.trim() : ''}${mine.length ? '' : ''}`;
+  return `🗓️ ${dayLabel(d.date, { weekday: 'long', day: 'numeric', month: 'long' })} · ${cityName(d.city)}\n${titleOf(d)}\n\n${items.join('\n')}${note?.trim() ? '\n\n📝 Notes: ' + note.trim() : ''}${mine.length ? '' : ''}`;
 }
+// ---------- Plan edits (saved on this phone): change, remove or restore any planned stop; rename a day ----------
+// planEdits: { 'YYYY-MM-DD': { 'origTime|origText': { time, text } | { removed: true } } }   dayTitles: { 'YYYY-MM-DD': 'title' }
+const planEdits = () => store.get('planEdits', {});
+const dayTitles = () => store.get('dayTitles', {});
+const pkey = s => s[0] + '|' + s[1];
+const editOf = (date, s) => (planEdits()[date] || {})[pkey(s)];
+function setEdit(date, s, v) { const all = planEdits(), d = all[date] || {}; if (v) d[pkey(s)] = v; else delete d[pkey(s)]; if (Object.keys(d).length) all[date] = d; else delete all[date]; store.set('planEdits', all); }
+const titleOf = d => dayTitles()[d.date] || d.title;
+// the plan as it stands on this phone: edits applied, removed stops left out
+const effStops = d => d.stops.map((s, i) => { const e = editOf(d.date, s); return { i, orig: s, removed: !!e?.removed, edited: !!e && !e.removed, s: e && !e.removed ? [e.time ?? s[0], e.text || s[1], s[2]] : s }; });
+const liveStops = d => effStops(d).filter(x => !x.removed);
+const changedCount = date => Object.keys(planEdits()[date] || {}).length + (dayTitles()[date] ? 1 : 0);
 // plan stops keep their order; my stops slot in by time (untimed ones go last)
 function mergedStops(d) {
   let last = '00:00';
-  const plan = d.stops.map((s, i) => { if (s[0]) last = s[0]; return { mine: false, s, time: s[0], key: (s[0] || last) + ':' + String(i).padStart(3, '0') }; });
+  const plan = liveStops(d).map(x => { const s = x.s; if (s[0]) last = s[0]; return { mine: false, s, idx: x.i, edited: x.edited, time: s[0], key: (s[0] || last) + ':' + String(x.i).padStart(3, '0') }; });
   const mine = myFor(d.date).map((s, i) => ({ mine: true, s, time: s.time, key: (s.time || '99:99') + ':5' + String(i).padStart(2, '0') }));
   return [...plan, ...mine].sort((a, b) => a.key.localeCompare(b.key));
 }
@@ -211,15 +223,15 @@ function renderDays() {
   view.innerHTML = `<h2>🗓️ Itinerary</h2>${intro}${guideStrip()}
     <a class="card wxchip" href="#weather"><span>🌨️</span><div><b>Weather & snow check</b><small>Frankfurt · London · Amsterdam · Leiden · Utrecht · Groningen · Brussels · Ghent · Cologne · Vienna</small></div><i>›</i></a>
     <div class="days">${DAYS.map(d => {
-      const c = CITIES[d.city], st = d.stay && stayById[d.stay], first = d.stops.filter(s => s[0]).slice(0, 3);
+      const c = CITIES[d.city], st = d.stay && stayById[d.stay], live = liveStops(d).map(x => x.s), first = live.filter(s => s[0]).slice(0, 3);
       return `<a class="card day ${cc(d.city)} ${d.date === t ? 'is-today' : ''} ${d.date < t ? 'is-past' : ''}" href="#day/${d.date}">
         <div class="dhead"><div class="ddate"><b>${dayLabel(d.date, { day: 'numeric' })}</b><small>${dayLabel(d.date, { weekday: 'short' })}</small></div>
-          <div><div class="kicker">${c.flag} ${c.name}${d.date === t ? ' · <b class="badge">Today</b>' : ''}</div><h3>${esc(d.title)}</h3></div></div>
-        <ul class="peek">${first.map(s => `<li><time>${s[0]}</time>${esc(s[1])}</li>`).join('')}${d.stops.length > 3 ? `<li class="more">+${d.stops.length - 3} more</li>` : ''}</ul>
+          <div><div class="kicker">${c.flag} ${c.name}${d.date === t ? ' · <b class="badge">Today</b>' : ''}</div><h3>${esc(titleOf(d))}</h3></div></div>
+        <ul class="peek">${first.map(s => `<li><time>${s[0]}</time>${esc(s[1])}</li>`).join('')}${live.length > 3 ? `<li class="more">+${live.length - 3} more</li>` : ''}</ul>${changedCount(d.date) ? '<div class="minechip edchip">✏️ plan edited</div>' : ''}
         ${st ? `<div class="sleep">🛏️ ${esc(st.name)}</div>` : ''}${mineCount(d.date) ? `<div class="minechip">📝 ${myFor(d.date).length ? `${myFor(d.date).length} my stop${myFor(d.date).length > 1 ? 's' : ''}` : ''}${myFor(d.date).length && dayNotes()[d.date]?.trim() ? ' · ' : ''}${dayNotes()[d.date]?.trim() ? 'notes' : ''}</div>` : ''}</a>`; }).join('')}</div>
-    <a class="card extras" href="#walks"><div class="kicker">⭐ Optional extras</div><h3>Bonn · Rotterdam · Eindhoven · Amersfoort · Gouda · Zaanse Schans · Vienna</h3><p class="muted">Ideas to add if you have time, plus scenic extra walks in Cologne, Brussels and Amsterdam.</p></a>
-    <details class="card"><summary>📝 My stops & notes: share, back up or move to another phone</summary>
-      <p class="muted">Your own stops and day notes are saved on this phone only. Copy the code to keep a backup or to paste on another phone.</p>
+    <a class="card extras" href="#walks"><div class="kicker">⭐ Optional extras</div><h3>Aachen · Monschau · Rotterdam · Eindhoven · Amersfoort · Gouda · Zaanse Schans · Vienna</h3><p class="muted">Ideas to add if you have time, plus scenic extra walks in Cologne, Brussels and Amsterdam.</p></a>
+    <details class="card"><summary>📝 My stops, notes & plan edits: share, back up or move to another phone</summary>
+      <p class="muted">Your own stops, day notes and changes to the plan are saved on this phone only. Copy the code to keep a backup or to paste on another phone.</p>
       <div class="actions"><button class="btn" data-mine-share>📤 Share all my notes</button><button class="btn ghost" data-mine-export>Copy backup code</button><button class="btn ghost" data-mine-import>Paste code</button></div></details>`;
   const el = view.querySelector('.is-today'); if (el) el.scrollIntoView({ block: 'center' });
   view.querySelector('[data-mine-share]').onclick = () => {
@@ -228,13 +240,15 @@ function renderDays() {
     shareText('ReisjeWinter2026 — my notes', '📝 ReisjeWinter2026 — my stops & notes\n\n' + days.map(d => { const m = myFor(d.date), n = dayNotes()[d.date]?.trim();
       return `🗓️ ${dayLabel(d.date)} · ${cityName(d.city)}\n${m.sort((a, b) => (a.time || '99').localeCompare(b.time || '99')).map(x => `  ${x.time || '•'} ${x.text}${x.where ? ' (' + x.where + ')' : ''}${x.note ? '\n     ' + x.note : ''}`).join('\n')}${n ? `\n  Notes: ${n}` : ''}`; }).join('\n\n'));
   };
-  view.querySelector('[data-mine-export]').onclick = async () => { try { await navigator.clipboard.writeText(btoa(unescape(encodeURIComponent(JSON.stringify({ myStops: myStops(), dayNotes: dayNotes() }))))); toast('Backup code copied'); } catch { toast('Could not copy'); } };
+  view.querySelector('[data-mine-export]').onclick = async () => { try { await navigator.clipboard.writeText(btoa(unescape(encodeURIComponent(JSON.stringify({ myStops: myStops(), dayNotes: dayNotes(), planEdits: planEdits(), dayTitles: dayTitles() }))))); toast('Backup code copied'); } catch { toast('Could not copy'); } };
   view.querySelector('[data-mine-import]').onclick = () => {
     const code = prompt('Paste the backup code'); if (!code) return;
     try { const d = JSON.parse(decodeURIComponent(escape(atob(code.trim()))));
       const ms = myStops(); Object.entries(d.myStops || {}).forEach(([k, list]) => { const have = ms[k] || []; ms[k] = [...have, ...list.filter(x => !have.some(y => y.id === x.id))]; }); store.set('myStops', ms);
       const dn = dayNotes(); Object.entries(d.dayNotes || {}).forEach(([k, v]) => { if (v && !dn[k]?.includes(v)) dn[k] = dn[k] ? dn[k] + '\n' + v : v; }); store.set('dayNotes', dn);
-      renderDays(); toast('Notes added'); } catch { toast('That code did not work'); }
+      if (d.planEdits) { const pe = planEdits(); Object.entries(d.planEdits).forEach(([k, v]) => { pe[k] = { ...(pe[k] || {}), ...v }; }); store.set('planEdits', pe); }
+      if (d.dayTitles) store.set('dayTitles', { ...dayTitles(), ...d.dayTitles });
+      renderDays(); toast('Notes and plan edits added'); } catch { toast('That code did not work'); }
   };
 }
 
@@ -247,21 +261,37 @@ function myStopLi(st, date) {
     <div class="actions">${q ? `<a class="btn small ghost" href="${mapsUrl(q)}" target="_blank" rel="noopener">🗺️ Map</a><a class="btn small ghost" href="${dirUrl(q)}" target="_blank" rel="noopener">🧭 Directions</a>` : ''}<button class="btn small ghost" data-stop-edit="${st.id}">✏️ Edit</button></div></div></li>`;
 }
 
+let planEdit = null; // { date, idx } while a planned stop is being edited
+function planForm(d, idx) {
+  const s = d.stops[idx], e = editOf(d.date, s), cur = e && !e.removed ? [e.time ?? s[0], e.text || s[1]] : s;
+  return `<li class="planli"><form class="card leg editing planform" data-plan-form>
+    <h4>✏️ Edit planned stop</h4>
+    <div class="grid">
+      <label>Time<input name="time" type="time" value="${esc(cur[0])}"></label>
+      <label class="wide">What<textarea name="text" rows="3" required maxlength="400">${esc(cur[1])}</textarea></label>
+    </div>
+    ${e ? `<p class="muted small">Original: ${esc(s[0]) || '•'} ${esc(s[1])}</p>` : ''}
+    <div class="actions"><button class="btn" type="submit">💾 Save</button><button class="btn ghost" type="button" data-plan-cancel>Cancel</button>${e ? '<button class="btn ghost" type="button" data-plan-orig>↩︎ Original</button>' : ''}<button class="btn danger" type="button" data-plan-remove>🗑️ Remove</button></div></form></li>`;
+}
 function renderDay(date) {
   const i = DAYS.findIndex(d => d.date === date); if (i < 0) return renderDays();
   const d = DAYS[i], c = CITIES[d.city], prev = DAYS[i - 1], next = DAYS[i + 1], st = d.stay && stayById[d.stay];
   const wn = WINTER.find(w => w.city === d.city);
-  const stop = ([time, text, ref]) => {
+  const stop = ([time, text, ref], idx, edited) => {
     let extra = '';
     if (ref?.startsWith('stay:')) extra = `<a class="link" href="#stay/${ref.slice(5)}">🏨 ${esc(stayById[ref.slice(5)].name)} ›</a>`;
     else if (ref?.startsWith('leg:')) { const l = legById(ref.slice(4)); if (l) extra = `<a class="link" href="#transport/${l.id}">${l.mode} ${esc(l.fromStation)} ${esc(l.depart)} → ${esc(l.toStation)} · platform ${esc(l.platform) || 'tbc'} ›</a>`; }
     else if (ref && placeById[ref]) { const p = placeById[ref]; extra = `<a class="mini" href="#place/${p.id}">${photoBox(p, 'small')}<span><b>${esc(p.name)}</b><small>${esc(p.cat)} · tap for details</small></span></a>`; }
-    return `<li><time>${time || '•'}</time><div><p>${esc(text)}</p>${extra}</div></li>`;
+    if (planEdit && planEdit.date === d.date && planEdit.idx === idx) return planForm(d, idx);
+    return `<li class="${edited ? 'edited' : ''}"><time>${time || '•'}</time><div><p>${edited ? '<span class="mytag edtag">✏️ Edited</span> ' : ''}${esc(text)}</p>${extra}<div class="actions plan-acts"><button class="btn small ghost" data-plan-edit="${idx}">✏️ Edit</button><button class="btn small ghost" data-plan-del="${idx}">🗑️ Remove</button></div></div></li>`;
   };
+  const removed = effStops(d).filter(x => x.removed);
   view.innerHTML = `<div class="pager">${prev ? `<a href="#day/${prev.date}">‹ ${dayLabel(prev.date)}</a>` : '<span></span>'}<a href="#days">All days</a>${next ? `<a href="#day/${next.date}">${dayLabel(next.date)} ›</a>` : '<span></span>'}</div>
-    <section class="dayhero ${cc(d.city)}"><div class="kicker">${c.flag} ${c.name} · Day ${i + 1} of ${DAYS.length}</div><h2>${dayLabel(d.date, { weekday: 'long', day: 'numeric', month: 'long' })}</h2><p>${esc(d.title)}</p></section>
+    <section class="dayhero ${cc(d.city)}"><div class="kicker">${c.flag} ${c.name} · Day ${i + 1} of ${DAYS.length}</div><h2>${dayLabel(d.date, { weekday: 'long', day: 'numeric', month: 'long' })}</h2><p>${esc(titleOf(d))} <button class="linkbtn" data-title-edit title="Rename this day">✏️</button></p></section>
     <div class="chips daylinks">${HALAL.some(h => h.city === d.city) ? `<a class="chip" href="#halal/${d.city}">🥙 Halal food in ${c.name}</a>` : ''}${HISTORY.some(h => h.city === d.city) ? `<a class="chip" href="#history/${d.city}">📜 History of ${c.name}</a>` : ''}${deckById[d.city] ? `<a class="chip" href="#cards/${d.city}">🃏 ${c.name} travel cards</a>` : ''}<a class="chip" href="#phrases/${c.country === 'de' ? 'de' : 'nl'}">🗣️ Phrases</a><a class="chip" href="#weather">🌨️ Weather</a></div>
-    <ol class="timeline ${cc(d.city)}">${mergedStops(d).map(x => x.mine ? myStopLi(x.s, d.date) : stop(x.s)).join('')}</ol>
+    <ol class="timeline ${cc(d.city)}">${mergedStops(d).map(x => x.mine ? myStopLi(x.s, d.date) : stop(x.s, x.idx, x.edited)).join('')}</ol>
+    ${removed.length ? `<details class="card removed"><summary>🗑️ Removed from this day (${removed.length}): tap to restore</summary><ul>${removed.map(x => `<li><span><time>${esc(x.orig[0]) || '•'}</time> ${esc(x.orig[1])}</span><button class="btn small ghost" data-plan-restore="${x.i}">↩︎ Restore</button></li>`).join('')}</ul></details>` : ''}
+    ${changedCount(d.date) ? `<p class="muted small">✏️ You changed this day’s plan on this phone. <button class="linkbtn" data-plan-reset>Reset the whole day to the original plan</button></p>` : ''}
     ${stopEdit && stopEdit.date === d.date ? stopForm(d.date, stopEdit.id ? myFor(d.date).find(x => x.id === stopEdit.id) : { id: '', time: '', text: stopEdit.text || '', where: '', note: '', place: stopEdit.place || '' }, d.city)
       : `<div class="actions mine-actions"><button class="btn" data-stop-add>➕ Add my stop</button><button class="btn ghost" data-day-share>📤 Share this day</button></div>`}
     <div class="card note daynote"><label>📝 My notes for ${dayLabel(d.date)}<textarea data-day-note rows="3" placeholder="Anything for this day: bookings, ideas, what we loved…">${esc(dayNotes()[d.date] || '')}</textarea></label><small class="muted">Saved on this phone as you type.</small></div>
@@ -270,8 +300,22 @@ function renderDay(date) {
     ${wn ? `<h3 class="sec">❄️ Winter notes for ${c.name}</h3><div class="card winter">${wn.items.map(([h, t]) => `<p><b>${h}</b><br>${esc(t)}</p>`).join('')}</div>` : ''}`;
   wirePhotos();
   const again = (focus) => { const y = scrollY; renderDay(date); scrollTo(0, y); if (focus) view.querySelector(focus)?.scrollIntoView({ block: 'center' }); };
-  view.querySelector('[data-stop-add]')?.addEventListener('click', () => { stopEdit = { date, id: null }; again('.mystop-form'); view.querySelector('.mystop-form input[name=time]')?.focus(); });
+  view.querySelector('[data-stop-add]')?.addEventListener('click', () => { planEdit = null; stopEdit = { date, id: null }; again('.mystop-form'); view.querySelector('.mystop-form input[name=time]')?.focus(); });
   view.querySelector('[data-day-share]')?.addEventListener('click', () => shareText('ReisjeWinter2026 — ' + dayLabel(date), dayAsText(d)));
+  view.querySelectorAll('[data-plan-edit]').forEach(b => b.onclick = () => { planEdit = { date, idx: +b.dataset.planEdit }; stopEdit = null; again('.planform'); });
+  view.querySelectorAll('[data-plan-del]').forEach(b => b.onclick = () => { const s = d.stops[+b.dataset.planDel]; setEdit(date, s, { removed: true }); again(); toast('Removed — restore it at the bottom of the day'); });
+  view.querySelectorAll('[data-plan-restore]').forEach(b => b.onclick = () => { setEdit(date, d.stops[+b.dataset.planRestore], null); again(); toast('Stop restored'); });
+  view.querySelector('[data-plan-reset]')?.addEventListener('click', () => { if (!confirm('Put this day back to the original plan? Your own stops and notes stay.')) return; const all = planEdits(); delete all[date]; store.set('planEdits', all); const t = dayTitles(); delete t[date]; store.set('dayTitles', t); planEdit = null; again(); toast('Day reset to the plan'); });
+  view.querySelector('[data-title-edit]')?.addEventListener('click', () => { const v = prompt('Title for this day (leave empty for the original)', titleOf(d)); if (v === null) return; const t = dayTitles(); if (v.trim() && v.trim() !== d.title) t[date] = v.trim().slice(0, 120); else delete t[date]; store.set('dayTitles', t); again(); });
+  const pf = view.querySelector('[data-plan-form]');
+  if (pf) {
+    const s = d.stops[planEdit.idx];
+    pf.onsubmit = e => { e.preventDefault(); const v = Object.fromEntries(new FormData(pf)); const text = v.text.trim(); if (!text) return toast('Add what the stop is');
+      setEdit(date, s, v.time === s[0] && text === s[1] ? null : { time: v.time || '', text }); planEdit = null; again(); toast('Stop updated'); };
+    pf.querySelector('[data-plan-cancel]').onclick = () => { planEdit = null; again(); };
+    pf.querySelector('[data-plan-orig]')?.addEventListener('click', () => { setEdit(date, s, null); planEdit = null; again(); toast('Back to the original'); });
+    pf.querySelector('[data-plan-remove]').onclick = () => { setEdit(date, s, { removed: true }); planEdit = null; again(); toast('Removed — restore it at the bottom of the day'); };
+  }
   view.querySelectorAll('[data-stop-edit]').forEach(b => b.onclick = () => { stopEdit = { date, id: b.dataset.stopEdit }; again('.mystop-form'); });
   view.querySelector('[data-stop-cancel]')?.addEventListener('click', () => { stopEdit = null; again(); });
   view.querySelector('[data-stop-del]')?.addEventListener('click', e => { if (!confirm('Delete this stop?')) return; saveMine(date, myFor(date).filter(x => x.id !== e.target.dataset.stopDel)); stopEdit = null; again(); toast('Stop deleted'); });

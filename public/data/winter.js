@@ -9,17 +9,21 @@ export const WINTER = [
     ['👼 Markt der Engel (Neumarkt)', '16 Nov – 23 Dec 2026, white stalls under a ceiling of star lights.'],
     ['🎅 Nikolausdorf (Rudolfplatz)', 'Until 23 Dec 2026, by the Hahnentor city gate.'],
     ['⛸️ Heinzels Wintermärchen', 'Alter Markt 23 Nov – 23 Dec; Heumarkt with the big ice rink from 23 Nov into early January (sources give 4 or 10 Jan 2027). Closed 24–25 Dec.'],
-    ['⛪ Cathedral tower', 'Can close in storms, snow or ice: have Museum Ludwig as the backup.']] },
-  { city: 'aachen', visit: '19 Dec', items: [
+    ['⛪ Cathedral', 'Since 1 July 2026 visiting the inside needs a ticket (koelner-dom.de/tickets). Tourist hours Mon–Sat 10:00–17:45, Sundays only 13:30–16:30. Tower winter hours 09:00–16:00; it can close in storms, snow or ice.'],
+    ['🎫 KölnCard', 'Group card for up to 5: €19 (24 h) or €38 (48 h), Köln only. Bonn needs a VRS ticket.']] },
+  { city: 'aachen', visit: 'Optional', items: [
     ['🎄 Aachen Christmas Market (53rd edition)', '20 Nov – 23 Dec 2026, daily 11:00–21:00 around the cathedral and Town Hall, 120+ stalls. Try Aachener Printen gingerbread.']] },
-  { city: 'monschau', visit: '19 Dec', items: [
-    ['🎄 Monschau Christmas Market', 'Advent weekends only. 2026: 27–29 Nov, 4–6, 11–13 and 18–20 Dec; Fri & Sat 11:00–21:00, Sun 11:00–20:00. Your Saturday 19 Dec visit is on the last weekend.'],
+  { city: 'monschau', visit: 'Optional', items: [
+    ['🎄 Monschau Christmas Market', 'Advent weekends only. 2026: 27–29 Nov, 4–6, 11–13 and 18–20 Dec; Fri & Sat 11:00–21:00, Sun 11:00–20:00. 18–20 Dec is the last weekend.'],
     ['🧊 Eifel cold', 'Monschau is in the Eifel hills, often colder and snowier than Cologne: extra layers and grippy shoes.']] },
   { city: 'denhaag', visit: '21 Dec', items: [
     ['🖼️ Mauritshuis', 'Mondays 13:00–18:00 (other days from 10:00); €4 entry from 16:00. Closed 25 Dec.'],
-    ['🌊 Scheveningen', 'The beach and pier are icy-windy in December but beautiful at sunset (about 16:30).']] },
-  { city: 'delft', visit: '25 Dec', items: [
-    ['🎄 Christmas Day', 'Royal Delft (closed 25 & 26 Dec) and the Vermeer Centrum (closed 25 Dec) are shut; enjoy the canals, the Markt and the Oostpoort gate from outside. Book lunch.']] },
+    ['🌊 Scheveningen', 'Dropped from the plan to make room for Delft; tram 1 from the centre if you change your mind.']] },
+  { city: 'delft', visit: '21 Dec', items: [
+    ['🕰️ Monday afternoon', 'Now on 21 Dec after Den Haag. Church towers and museums close around 16:00–17:00 in winter: do the Markt and Oude Kerk first, the Oostpoort at dusk.']] },
+  { city: 'bonn', visit: '19 Dec', items: [
+    ['🎄 Bonn Christmas market', '18 Nov – 23 Dec 2026 around the Minster and Markt: stalls daily 11:00–20:00, food and drinks from 12:00 (Fri & Sat to 22:30).'],
+    ['🎼 Beethoven-Haus', 'Wednesday to Monday 10:00–18:00, closed Tuesdays and 24–26 Dec.']] },
   { city: 'utrecht', visit: '20–22 Dec', items: [
     ['⛸️ U on Ice, Jaarbeursplein', 'A free covered ice rink and winter village beside Utrecht Centraal. The 2026 dates were not yet confirmed (2025 ran 8–26 Dec): check uonice.nl before 21 Dec.'],
     ['🗼 Dom Tower', 'Guided climbs only, 465 steps; book ahead. Tours may be cancelled in storms.'],

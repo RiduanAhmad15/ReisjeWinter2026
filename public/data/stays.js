@@ -41,10 +41,10 @@ export const STAYS = [
     times: 'Check-in from 15:00 • Check-out by 12:00',
     near: 'Next to the RAI convention centre: about 2 minutes to Europaplein metro (52, to the centre) and about 600 m to Amsterdam RAI station (trains to Schiphol).',
     arrive: 'From Amsterdam Centraal: metro 52 to Europaplein (about 12 minutes), then walk 2 minutes.',
-    notes: 'Tall, striking design hotel. Restaurant and bar on the 24th floor with 360° views. For the 30 Dec airport trip, the train from Amsterdam RAI to Schiphol is quicker than going via Centraal.' },
+    notes: 'Luggage: ask the hotel to hold your main bags from the morning of 26 Dec (you check in on 27 Dec), so nothing needs storing at Schiphol. Tall, striking design hotel. Restaurant and bar on the 24th floor with 360° views. For the 30 Dec airport trip, the train from Amsterdam RAI to Schiphol is quicker than going via Centraal.' },
   { id: 'devink', city: 'leiden', name: 'DeVink student accommodation (visit)', in: '2026-12-27', out: '2026-12-28', visit: true,
     address: 'Leiden — add the exact address below', phone: '',
-    times: 'Quick drop-off on 27 Dec (about 16:40); visit again on 28 Dec',
+    times: 'Quick drop-off on 27 Dec (about 15:45, coming straight from Groningen); visit again on 28 Dec',
     near: 'Leiden De Vink is a train station on the Leiden–The Hague line; Leiden Centraal is the main station.',
     arrive: 'Check whether Leiden De Vink station or Leiden Centraal is closer to the address, and plan the train accordingly.',
     notes: 'Visit, not an overnight stay.' }
