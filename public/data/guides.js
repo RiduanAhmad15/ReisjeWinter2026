@@ -5,7 +5,7 @@
 // Collected December 2026. Opening hours change over Christmas: check before you go.
 // Halal status repeats what the listing says; always confirm on the spot.
 
-export const GUIDE_ORDER = ['vienna', 'munich', 'frankfurt', 'cologne', 'utrecht', 'amsterdam', 'denhaag', 'groningen', 'brussels', 'ghent'];
+export const GUIDE_ORDER = ['vienna', 'munich', 'frankfurt', 'cologne', 'utrecht', 'amsterdam', 'groningen', 'brussels', 'ghent']; // 3 × 3 grid (Den Haag guide still at #guide/denhaag)
 
 export const GUIDES = {
   vienna: {

@@ -434,10 +434,10 @@ function renderHalal(city) {
 }
 
 
-// ---------- City guides (v2.2): 10 quick-pick cities, 3-day forecast, hidden gems, halal & kebab ----------
+// ---------- City guides (v2.5): 9 quick-pick cities in a 3 × 3 grid, 3-day forecast, hidden gems, halal & kebab ----------
 const gname = c => c === 'brussels' ? 'Brussel' : cityName(c);
 function guideStrip(current) {
-  return `<div class="gstrip" aria-label="City guides"><span>🧭 City guides</span>${GUIDE_ORDER.map((c, i) => `<a class="gbtn ${cc(c)} ${current === c ? 'on' : ''}" href="#guide/${c}">${i + 1}. ${CITIES[c].flag} ${esc(gname(c))}</a>`).join('')}<a class="gbtn photo" href="#photos">📸 Photos</a></div>`;
+  return `<nav class="ggrid" aria-label="City guides"><div class="ggrid-h">🧭 City guides</div><div class="ggrid-b">${GUIDE_ORDER.map((c, i) => `<a class="gbtn ${cc(c)} ${current === c ? 'on' : ''}" href="#guide/${c}"><span class="gflag">${CITIES[c].flag}</span><b>${esc(gname(c))}</b><small>${i + 1}</small></a>`).join('')}</div><a class="gbtn gphoto" href="#photos">📸 Photos</a></nav>`;
 }
 const GWX_KEY = 'wxGuides';
 async function prefetchGuideWeather(force = false) {

@@ -3,7 +3,11 @@
 A phone-friendly travel app for the RIDZQ family trip, Winter Europe, 16–31 December 2026:
 Frankfurt → Cologne → Utrecht → Brussels (Ghent day trip) → Amsterdam → Groningen → Leiden → Amsterdam.
 
-## What's new in v2.4
+## What's new in v2.5
+- **Darker blue theme** for the main screens (cards stay white for easy reading).
+- **City guides as a 3 × 3 grid** of bold buttons at the top of Places and Days (Vienna, Munich, Frankfurt, Cologne, Utrecht, Amsterdam, Groningen, Brussel, Ghent) with a full-width 📸 Photos button. Den Haag was taken off the grid; its guide still opens from `#guide/denhaag`.
+
+## What was new in v2.4
 - **Travel cards grouped Country › City › Places:** Germany, Netherlands, Belgium and ⚽ Soccer stadiums (by country). Everything starts collapsed; tap to open. Expand all / Collapse all, search, and day links open straight to that city.
 - **Munich** deck (8 cards) and the Allianz Arena stadium card: 91 cards in total.
 - **Better cards:** bigger photo, card number (1/8), ☆ My picks (saved on the phone, with a My picks filter) and an “On your plan” date when the place is in your itinerary.
