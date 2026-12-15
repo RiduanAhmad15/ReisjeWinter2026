@@ -1,9 +1,13 @@
 // Winter notes by place: special seasonal attractions and what to watch out for.
 // Dates checked in early December 2026 against the organisers and city tourism sites.
 export const WINTER = [
-  { city: 'frankfurt', visit: '17 Dec', items: [
-    ['🎄 Frankfurt Christmas Market', '23 Nov – 22 Dec 2026. Around Römerberg, Paulsplatz and the Mainkai, with a 26 m tree and a historic carousel. You visit on 17 Dec, before it ends.'],
+  { city: 'frankfurt', visit: '17–18 Dec', items: [
+    ['🎄 Frankfurt Christmas Market', '23 Nov – 22 Dec 2026. Around Römerberg, Paulsplatz and the Mainkai, with a 26 m tree and a historic carousel. You visit on the evening of 17 Dec, before it ends.'],
+    ['🌅 Early walk', 'Sunrise is about 08:15 in mid-December, so a 07:00 walk is in the dark: the lit bridges and skyline make it worth it. Bring a torch on your phone.'],
     ['🍬 Taste', 'Bethmännchen and Brenten (Frankfurt marzipan sweets), roasted almonds, chestnuts. Kinderpunsch is the non-alcoholic warm drink.']] },
+  { city: 'mainz', visit: '17 Dec', items: [
+    ['🎄 Mainz Christmas market', '26 Nov – 23 Dec 2026 around the cathedral, 100+ stalls and a giant pyramid. Thursdays 11:00–20:30.'],
+    ['📜 Gutenberg Museum', 'Now in its interim home at Reichklarastraße 1 (“Gutenberg Museum MOVED”), open to 20:00 on Thursdays.']] },
   { city: 'cologne', visit: '18–20 Dec', items: [
     ['🎄 Cathedral Christmas Market', '16 Nov – 23 Dec 2026, Roncalliplatz under the cathedral.'],
     ['👼 Markt der Engel (Neumarkt)', '16 Nov – 23 Dec 2026, white stalls under a ceiling of star lights.'],
@@ -37,7 +41,7 @@ export const WINTER = [
     ['🌅 Daylight', 'Sunset is about 16:40: do the Belfry and castle in daylight, the market after dark.']] },
   { city: 'amsterdam', visit: '24–26 & 27–30 Dec', items: [
     ['💡 Amsterdam Light Festival (15th edition)', '26 Nov 2026 – 17 Jan 2027, new route. Lights on 16:30–23:00 daily; 31 Dec until 21:00. Walk free, or book a heated canal cruise.'],
-    ['🎄 Christmas Eve & Christmas Day', 'Shops close early on 24 Dec and many are closed on 25 Dec. Reserve Christmas Eve dinner and Christmas lunch well ahead. The suites have kitchens as a backup.'],
+    ['🎄 Christmas Eve & Christmas Day', 'Shops close early on 24 Dec and most are closed on 25 Dec (some big-city supermarkets open; check openingstijden.nl). Do your food shopping on the afternoon of the 24th. Reserve Christmas Eve dinner and Christmas lunch well ahead. The suites have kitchens as a backup.'],
     ['🎟️ Book ahead', 'Anne Frank House (online only), Rijksmuseum and Van Gogh Museum sell out over Christmas week.'],
     ['⛸️ Amsterdam Winter Paradise (RAI)', 'Big indoor/outdoor winter event right next to nhow RAI, mid-Dec 2026 to 2 Jan 2027, about 09:00–23:00; timed tickets, card only.'],
     ['🎄 Museumplein Christmas village', 'Listed for 3–27 Dec 2026 (check the official site).']] },

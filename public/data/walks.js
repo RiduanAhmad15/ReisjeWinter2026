@@ -2,7 +2,7 @@
 // Stop: [place id or null, label, Google Maps search text, lat, lng]. Coordinates are approximate and
 // only used to estimate distances; Google Maps works out the real walking path.
 export const WALKS = [
-  { id: 'ffm-oldtown', city: 'frankfurt', days: ['2026-12-17'], title: 'Old town & Christmas market loop',
+  { id: 'ffm-oldtown', city: 'frankfurt', days: ['2026-12-17', '2026-12-18'], title: 'Old town & Christmas market loop',
     note: 'From the hotel along the river into the old town, past every market square, and back along the Main after dark.',
     stops: [
       ['stay:frankfurt', 'Scandic Frankfurt Museumsufer (hotel)', 'Scandic Frankfurt Museumsufer, Wilhelm-Leuschner-Straße 44, Frankfurt', 50.1059, 8.6688],
@@ -12,6 +12,15 @@ export const WALKS = [
       ['kaiserdom', 'St Bartholomew’s Cathedral', 'Frankfurter Dom, Domplatz 1, Frankfurt', 50.1106, 8.6855],
       ['mainriver', 'Eiserner Steg (river view)', 'Eiserner Steg, Frankfurt', 50.1083, 8.6812],
       ['stay:frankfurt', 'Back to the hotel along the Main', 'Scandic Frankfurt Museumsufer, Wilhelm-Leuschner-Straße 44, Frankfurt', 50.1059, 8.6688]] },
+  { id: 'mainz', city: 'mainz', days: ['2026-12-17'], title: 'Mainz: cathedral, Chagall & Christmas market',
+    note: 'A 3-hour loop from Mainz Hbf: the cathedral and its market, up to St Stephan’s blue Chagall windows, then the Gutenberg Bibles and back to the station.',
+    stops: [
+      [null, 'Mainz Hbf', 'Mainz Hauptbahnhof', 50.0012, 8.2590],
+      ['mainzdom', 'Mainz Cathedral', 'Mainzer Dom', 49.9990, 8.2737],
+      ['mainzmarket', 'Christmas market, Marktplatz', 'Marktplatz Mainz', 50.0003, 8.2737],
+      ['ststephan', 'St Stephan’s Church', 'St. Stephan Mainz', 49.9956, 8.2687],
+      ['gutenberg', 'Gutenberg Museum MOVED', 'Reichklarastraße 1 Mainz', 50.0026, 8.2709],
+      [null, 'Back to Mainz Hbf', 'Mainz Hauptbahnhof', 50.0012, 8.2590]] },
   { id: 'cgn-cathedral', city: 'cologne', days: ['2026-12-18'], title: 'Cathedral, bridge & old-town markets',
     note: 'Evening loop after the mosque: Hohenzollern Bridge, the Cathedral market and the old town’s Heinzels market. Taxi back to the Mediapark hotel if feet are tired.',
     stops: [
@@ -40,7 +49,7 @@ export const WALKS = [
       ['bonnrathaus', 'Old Town Hall & Markt', 'Altes Rathaus Bonn', 50.7357, 7.1022],
       ['altezoll', 'Alter Zoll (Rhine view)', 'Alter Zoll Bonn', 50.7345, 7.1070],
       [null, 'Back to Bonn Hbf', 'Bonn Hauptbahnhof', 50.7320, 7.0970]] },
-  { id: 'utr-dom', city: 'utrecht', days: ['2026-12-20'], title: 'Dom Tower & canals',
+  { id: 'utr-dom', city: 'utrecht', days: ['2026-12-20', '2026-12-21'], title: 'Dom Tower & canals',
     note: 'Short and easy: from the station hotel down the Oudegracht to the Dom, then the quiet Nieuwegracht.',
     stops: [
       ['stay:utrecht', 'Crowne Plaza Utrecht (hotel)', 'Crowne Plaza Utrecht Central Station, Catharijne Esplanade 13, Utrecht', 52.0913, 5.1130],
@@ -83,7 +92,7 @@ export const WALKS = [
       ['kalverstraat', 'Kalverstraat', 'Kalverstraat, Amsterdam', 52.3700, 4.8916],
       ['ninestreets', 'Nine Streets', 'De 9 Straatjes, Amsterdam', 52.3715, 4.8840],
       ['lightfest', 'Light Festival (Amstel / Magere Brug)', 'Magere Brug, Amsterdam', 52.3634, 4.9023]] },
-  { id: 'ams-xmas', city: 'amsterdam', days: [], extra: true, title: 'Scenic extra: Vondelpark, Museumplein & canals',
+  { id: 'ams-xmas', city: 'amsterdam', days: ['2026-12-25'], title: 'Scenic extra: Vondelpark, Museumplein & canals',
     note: 'The longest walk of the trip (about 7 km). Hop on a tram any time if the cold bites.',
     stops: [
       ['vondelpark', 'Vondelpark', 'Vondelpark, Amsterdam', 52.3580, 4.8686],
@@ -112,7 +121,7 @@ export const WALKS = [
       ['vismarkt', 'Vismarkt', 'Vismarkt, Groningen', 53.2170, 6.5650],
       ['folkingestraat', 'Folkingestraat', 'Folkingestraat, Groningen', 53.2155, 6.5665],
       ['groningermuseum', 'Groninger Museum & station', 'Groninger Museum', 53.2124, 6.5664]] },
-  { id: 'leiden', city: 'leiden', days: ['2026-12-20', '2026-12-28'], title: 'Leiden old town',
+  { id: 'leiden', city: 'leiden', days: ['2026-12-20', '2026-12-25', '2026-12-28'], title: 'Leiden old town',
     note: 'A loop from Leiden Centraal past the windmill, up the Burcht and along the Rapenburg.',
     stops: [
       [null, 'Leiden Centraal station', 'Leiden Centraal', 52.1660, 4.4818],
@@ -140,7 +149,7 @@ export const WALKS = [
       ['delftmarkt', 'Markt & Nieuwe Kerk', 'Nieuwe Kerk, Delft', 52.0123, 4.3609],
       ['oostpoort', 'Oostpoort city gate', 'Oostpoort, Delft', 52.0084, 4.3657],
       [null, 'Back to Delft station', 'Station Delft', 52.0067, 4.3563]] },
-  { id: 'zwolle', city: 'zwolle', days: ['2026-12-26'], title: 'Zwolle: Hanseatic old town stopover',
+  { id: 'zwolle', city: 'zwolle', days: [], optional: true, title: 'Zwolle: Hanseatic old town stopover',
     note: 'A short loop between trains on the way to or from Groningen.',
     stops: [
       [null, 'Zwolle station', 'Station Zwolle', 52.5048, 6.0916],

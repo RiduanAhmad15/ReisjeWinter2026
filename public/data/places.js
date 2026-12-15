@@ -47,6 +47,31 @@ const ALL = [
     'Cross the Eiserner Steg for the best skyline and cathedral photo at night.',
     'It is windy and cold by the water in December: hats and gloves.'),
 
+  // ---------- Mainz (17 Dec afternoon) ----------
+  P('mainzdom', 'mainz', 'Mainz Cathedral (St Martin’s Dom)', 'Cathedral', '⛪', 'Mainz Cathedral',
+    'A thousand-year-old red sandstone cathedral with six towers, one of the three great Romanesque imperial cathedrals on the Rhine.',
+    'Markt 10, 55116 Mainz',
+    'From Mainz Hbf: about 15 minutes’ walk down Schillerstraße and Ludwigsstraße, or bus to Höfchen/Listmann.',
+    'Step inside, then walk out straight into the Christmas market around it.',
+    'Closed to sightseeing during services; free entry.'),
+  P('mainzmarket', 'mainz', 'Mainz Christmas market', 'Christmas market', '🎄', 'Mainz Weihnachtsmarkt Domplätze',
+    'One of Germany’s oldest Christmas markets, with 100+ stalls on the squares around the cathedral and a giant Christmas pyramid. Runs 26 Nov – 23 Dec 2026.',
+    'Marktplatz, Höfchen & Liebfrauenplatz, 55116 Mainz',
+    'Right around the cathedral.',
+    'Kinderpunsch, Reibekuchen (potato fritters) and roasted almonds.',
+    'Usually Sun–Thu 11:00–20:30, Fri & Sat 11:00–21:00.'),
+  P('ststephan', 'mainz', 'St Stephan’s Church (Chagall windows)', 'Church', '💙', 'St. Stephan Mainz',
+    'A Gothic church on a hill above the old town, filled with deep-blue light from nine stained-glass windows by Marc Chagall (1978–85), made as a sign of Jewish-German reconciliation.',
+    'Kleine Weißgasse 12, 55116 Mainz',
+    'About 10 minutes uphill from the cathedral.',
+    'Sit for a few minutes to take in the blue light; see the quiet cloister too.',
+    'Check the parish website for opening hours; it closes for services.'),
+  P('gutenberg', 'mainz', 'Gutenberg Museum MOVED', 'Museum', '📜', 'Gutenberg Museum Reichklarastraße Mainz',
+    'The Gutenberg Museum’s interim exhibition in the Natural History Museum building, with two original Gutenberg Bibles and live printing demonstrations.',
+    'Reichklarastraße 1, 55116 Mainz',
+    'About 10 minutes’ walk from the cathedral.',
+    'Allow about an hour; see the Gutenberg Bibles and the printing demo.',
+    'Open daily 09:00–18:00, Thursdays until 20:00.'),
   // ---------- Cologne (hotel: NH Collection Mediapark) ----------
   P('koelnerdom', 'cologne', 'Cologne Cathedral', 'Cathedral / UNESCO', '⛪', 'Cologne Cathedral',
     'Germany’s most visited landmark: a Gothic cathedral begun in 1248 and finished in 1880, on the UNESCO World Heritage list. It holds the golden Shrine of the Three Kings.',
@@ -746,6 +771,12 @@ const ALL = [
     'Metro 51/53/54 to Nieuwmarkt, or 10 minutes’ walk from Centraal.',
     'Photograph De Waag; walk the nearby Kloveniersburgwal canal.',
     'Good for a warm drink between Centraal and the Light Festival route.'),
+  P('arena', 'amsterdam', 'Johan Cruijff ArenA (Ajax stadium tour)', 'Stadium tour', '⚽', 'Johan Cruijff ArenA',
+    'Home of AFC Ajax and the Netherlands’ biggest stadium. The tour goes through the dressing rooms, players’ tunnel, dug-outs and the Ajax Gallery of Fame.',
+    'Johan Cruijff Boulevard 1, 1101 AX Amsterdam',
+    'From Amsterdam RAI: train to Amsterdam Bijlmer ArenA (about 10 minutes), then 5 minutes’ walk.',
+    'Book a timed tour online; about 75 minutes. Ajax Fanshop next door.',
+    'Tours usually run 09:30–16:30 but are closed on Ajax home match days: check the calendar.'),
   P('winterparadise', 'amsterdam', 'Amsterdam Winter Paradise (RAI)', 'Winter event', '⛸️', 'RAI Amsterdam',
     'The Netherlands’ biggest winter event, inside and outside the RAI exhibition centre: large ice rinks, a snow area, fairground and shows. Runs mid-December 2026 to 2 Jan 2027, about 09:00–23:00.',
     'RAI Amsterdam, Europaplein, 1078 GZ Amsterdam',
@@ -911,5 +942,5 @@ const ALL = [
     'Closed on Sundays.')
 ];
 
-const EXTRA_CITIES = ['aachen', 'monschau', 'gouda', 'zaanse', 'rotterdam', 'eindhoven', 'amersfoort', 'vienna'];
+const EXTRA_CITIES = ['zwolle', 'aachen', 'monschau', 'gouda', 'zaanse', 'rotterdam', 'eindhoven', 'amersfoort', 'vienna'];
 export const PLACES = ALL.map(p => EXTRA_CITIES.includes(p.city) ? { ...p, optional: true } : p);

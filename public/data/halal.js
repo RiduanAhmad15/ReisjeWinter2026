@@ -21,7 +21,10 @@ export const HALAL = [
     ['Halet Al Sham', 'Syrian / Arabic', 'An St. Agatha 33, Köln', 'Halal; no alcohol ✅', 'Between the cathedral and Neumarkt. Mon–Sat 11:00–22:00 (closed Sundays).'],
     ['Hayati', 'Middle Eastern', 'Severinstraße 52c, Köln', 'Halal certificate on file ✅', 'South old town.'],
     ['Öz Urfali', 'Turkish charcoal grill', 'Weidengasse 35, Köln', 'Halal sign displayed; no alcohol ✅', 'North of the station, open late.'],
-    ['Beirut Restaurant', 'Lebanese', 'Buttermarkt 3, Köln', 'Listed partially halal; alcohol served', 'In the old town near Heumarkt.']] },
+    ['Beirut Restaurant', 'Lebanese', 'Buttermarkt 3, Köln', 'Listed partially halal; alcohol served', 'In the old town near Heumarkt.'],
+    ['Al Salam', 'Lebanese, sharing plates', 'Eifelplatz 4, Köln', 'Listed as halal; alcohol served', 'Smarter sit-down dinner, Tue–Sat from 17:00; book on OpenTable.'],
+    ['Istanbul Pizzeria & Kebaphaus', 'Turkish & pizza', 'Marzellenstraße 9, Köln', 'Listed halal on Zabihah', 'Quick and casual, a few minutes from the cathedral and Hbf.']] },
+  { city: 'mainz', intro: 'Look for Turkish and Arabic places with halal signs around Mainz Hbf and Bahnhofstraße; or eat in Frankfurt (Münchener Straße) before or after.', places: [] },
   { city: 'aachen', intro: 'Several halal options a short walk from the cathedral.', places: [
     ['Mc Damas', 'Syrian, homemade', 'Templergraben 29, Aachen', 'Owners Muslim; fully halal, no alcohol ✅', 'Small and friendly; Sat 12:00–23:00.'],
     ['Taj Mahal', 'Indian / Pakistani', 'Weberstraße 2, Aachen', 'Menu states halal; no alcohol ✅', 'Family-run; good for a sit-down dinner before the train.'],
