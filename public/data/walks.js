@@ -2,7 +2,7 @@
 // Stop: [place id or null, label, Google Maps search text, lat, lng]. Coordinates are approximate and
 // only used to estimate distances; Google Maps works out the real walking path.
 export const WALKS = [
-  { id: 'ffm-oldtown', city: 'frankfurt', days: ['2026-12-17', '2026-12-18'], title: 'Old town & Christmas market loop',
+  { id: 'ffm-oldtown', city: 'frankfurt', days: ['2026-12-17'], title: 'Old town & Christmas market loop',
     note: 'From the hotel along the river into the old town, past every market square, and back along the Main after dark.',
     stops: [
       ['stay:frankfurt', 'Scandic Frankfurt Museumsufer (hotel)', 'Scandic Frankfurt Museumsufer, Wilhelm-Leuschner-Straße 44, Frankfurt', 50.1059, 8.6688],
@@ -12,6 +12,15 @@ export const WALKS = [
       ['kaiserdom', 'St Bartholomew’s Cathedral', 'Frankfurter Dom, Domplatz 1, Frankfurt', 50.1106, 8.6855],
       ['mainriver', 'Eiserner Steg (river view)', 'Eiserner Steg, Frankfurt', 50.1083, 8.6812],
       ['stay:frankfurt', 'Back to the hotel along the Main', 'Scandic Frankfurt Museumsufer, Wilhelm-Leuschner-Straße 44, Frankfurt', 50.1059, 8.6688]] },
+  { id: 'ffm-run', city: 'frankfurt', days: ['2026-12-18'], title: 'Morning run: Main riverside loop (about 5 km)',
+    note: 'Flat loop on both banks of the Main: down the old-town side, over the Eiserner Steg, back along the Museumsufer and over the Friedensbrücke. Still dark before about 08:15, so wear something bright.',
+    stops: [
+      ['stay:frankfurt', 'Scandic Frankfurt Museumsufer (hotel)', 'Scandic Frankfurt Museumsufer, Wilhelm-Leuschner-Straße 44, Frankfurt', 50.1063, 8.6697],
+      [null, 'Untermainkai riverside', 'Untermainkai, Frankfurt', 50.1070, 8.6745],
+      ['eisernersteg', 'Eiserner Steg', 'Eiserner Steg, Frankfurt', 50.1083, 8.6812],
+      [null, 'Schaumainkai (Museumsufer)', 'Schaumainkai, Frankfurt', 50.1045, 8.6770],
+      [null, 'Friedensbrücke', 'Friedensbrücke, Frankfurt', 50.1035, 8.6660],
+      ['stay:frankfurt', 'Back to the hotel', 'Scandic Frankfurt Museumsufer, Wilhelm-Leuschner-Straße 44, Frankfurt', 50.1063, 8.6697]] },
   { id: 'mainz', city: 'mainz', days: ['2026-12-17'], title: 'Mainz: cathedral, Chagall & Christmas market',
     note: 'A 3-hour loop from Mainz Hbf: the cathedral and its market, up to St Stephan’s blue Chagall windows, then the Gutenberg Bibles and back to the station.',
     stops: [

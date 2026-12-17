@@ -204,6 +204,11 @@ const titleOf = d => dayTitles()[d.date] || d.title;
 // the plan as it stands on this phone: edits applied, removed stops left out
 const effStops = d => d.stops.map((s, i) => { const e = editOf(d.date, s); return { i, orig: s, removed: !!e?.removed, edited: !!e && !e.removed, s: e && !e.removed ? [e.time ?? s[0], e.text || s[1], s[2]] : s }; });
 const liveStops = d => effStops(d).filter(x => !x.removed);
+// ticks: a day with done: true in the data starts fully ticked; each stop can be ticked/unticked on this phone
+const doneMap = () => store.get('doneStops', {});
+const isDone = (d, orig) => { const v = (doneMap()[d.date] || {})[pkey(orig)]; return v === undefined ? !!d.done : v; };
+function setDone(d, orig, v) { const all = doneMap(), m = all[d.date] || {}; m[pkey(orig)] = v; all[d.date] = m; store.set('doneStops', all); }
+const doneCount = d => { const live = liveStops(d); return [live.filter(x => isDone(d, x.orig)).length, live.length]; };
 const changedCount = date => Object.keys(planEdits()[date] || {}).length + (dayTitles()[date] ? 1 : 0);
 // plan stops keep their order; my stops slot in by time (untimed ones go last)
 function mergedStops(d) {
@@ -227,7 +232,7 @@ function renderDays() {
       return `<a class="card day ${cc(d.city)} ${d.date === t ? 'is-today' : ''} ${d.date < t ? 'is-past' : ''}" href="#day/${d.date}">
         <div class="dhead"><div class="ddate"><b>${dayLabel(d.date, { day: 'numeric' })}</b><small>${dayLabel(d.date, { weekday: 'short' })}</small></div>
           <div><div class="kicker">${c.flag} ${c.name}${d.date === t ? ' · <b class="badge">Today</b>' : ''}</div><h3>${esc(titleOf(d))}</h3></div></div>
-        <ul class="peek">${first.map(s => `<li><time>${s[0]}</time>${esc(s[1])}</li>`).join('')}${live.length > 3 ? `<li class="more">+${live.length - 3} more</li>` : ''}</ul>${changedCount(d.date) ? '<div class="minechip edchip">✏️ plan edited</div>' : ''}
+        <ul class="peek">${first.map(s => `<li><time>${s[0]}</time>${esc(s[1])}</li>`).join('')}${live.length > 3 ? `<li class="more">+${live.length - 3} more</li>` : ''}</ul>${(() => { const [n, m] = doneCount(d); return n && n === m ? '<div class="minechip donechip">✅ Completed</div>' : n ? `<div class="minechip donechip">✅ ${n}/${m} done</div>` : ''; })()}${changedCount(d.date) ? '<div class="minechip edchip">✏️ plan edited</div>' : ''}
         ${st ? `<div class="sleep">🛏️ ${esc(st.name)}</div>` : ''}${mineCount(d.date) ? `<div class="minechip">📝 ${myFor(d.date).length ? `${myFor(d.date).length} my stop${myFor(d.date).length > 1 ? 's' : ''}` : ''}${myFor(d.date).length && dayNotes()[d.date]?.trim() ? ' · ' : ''}${dayNotes()[d.date]?.trim() ? 'notes' : ''}</div>` : ''}</a>`; }).join('')}</div>
     <a class="card extras" href="#walks"><div class="kicker">⭐ Optional extras</div><h3>Aachen · Monschau · Rotterdam · Eindhoven · Amersfoort · Gouda · Zaanse Schans · Vienna</h3><p class="muted">Ideas to add if you have time, plus scenic extra walks in Cologne, Brussels and Amsterdam.</p></a>
     <details class="card"><summary>📝 My stops, notes & plan edits: share, back up or move to another phone</summary>
@@ -240,7 +245,7 @@ function renderDays() {
     shareText('ReisjeWinter2026 — my notes', '📝 ReisjeWinter2026 — my stops & notes\n\n' + days.map(d => { const m = myFor(d.date), n = dayNotes()[d.date]?.trim();
       return `🗓️ ${dayLabel(d.date)} · ${cityName(d.city)}\n${m.sort((a, b) => (a.time || '99').localeCompare(b.time || '99')).map(x => `  ${x.time || '•'} ${x.text}${x.where ? ' (' + x.where + ')' : ''}${x.note ? '\n     ' + x.note : ''}`).join('\n')}${n ? `\n  Notes: ${n}` : ''}`; }).join('\n\n'));
   };
-  view.querySelector('[data-mine-export]').onclick = async () => { try { await navigator.clipboard.writeText(btoa(unescape(encodeURIComponent(JSON.stringify({ myStops: myStops(), dayNotes: dayNotes(), planEdits: planEdits(), dayTitles: dayTitles() }))))); toast('Backup code copied'); } catch { toast('Could not copy'); } };
+  view.querySelector('[data-mine-export]').onclick = async () => { try { await navigator.clipboard.writeText(btoa(unescape(encodeURIComponent(JSON.stringify({ myStops: myStops(), dayNotes: dayNotes(), planEdits: planEdits(), dayTitles: dayTitles(), doneStops: doneMap() }))))); toast('Backup code copied'); } catch { toast('Could not copy'); } };
   view.querySelector('[data-mine-import]').onclick = () => {
     const code = prompt('Paste the backup code'); if (!code) return;
     try { const d = JSON.parse(decodeURIComponent(escape(atob(code.trim()))));
@@ -248,6 +253,7 @@ function renderDays() {
       const dn = dayNotes(); Object.entries(d.dayNotes || {}).forEach(([k, v]) => { if (v && !dn[k]?.includes(v)) dn[k] = dn[k] ? dn[k] + '\n' + v : v; }); store.set('dayNotes', dn);
       if (d.planEdits) { const pe = planEdits(); Object.entries(d.planEdits).forEach(([k, v]) => { pe[k] = { ...(pe[k] || {}), ...v }; }); store.set('planEdits', pe); }
       if (d.dayTitles) store.set('dayTitles', { ...dayTitles(), ...d.dayTitles });
+      if (d.doneStops) { const dm = doneMap(); Object.entries(d.doneStops).forEach(([k, v]) => { dm[k] = { ...(dm[k] || {}), ...v }; }); store.set('doneStops', dm); }
       renderDays(); toast('Notes and plan edits added'); } catch { toast('That code did not work'); }
   };
 }
@@ -283,11 +289,12 @@ function renderDay(date) {
     else if (ref?.startsWith('leg:')) { const l = legById(ref.slice(4)); if (l) extra = `<a class="link" href="#transport/${l.id}">${l.mode} ${esc(l.fromStation)} ${esc(l.depart)} → ${esc(l.toStation)} · platform ${esc(l.platform) || 'tbc'} ›</a>`; }
     else if (ref && placeById[ref]) { const p = placeById[ref]; extra = `<a class="mini" href="#place/${p.id}">${photoBox(p, 'small')}<span><b>${esc(p.name)}</b><small>${esc(p.cat)} · tap for details</small></span></a>`; }
     if (planEdit && planEdit.date === d.date && planEdit.idx === idx) return planForm(d, idx);
-    return `<li class="${edited ? 'edited' : ''}"><time>${time || '•'}</time><div><p>${edited ? '<span class="mytag edtag">✏️ Edited</span> ' : ''}${esc(text)}</p>${extra}<div class="actions plan-acts"><button class="btn small ghost" data-plan-edit="${idx}">✏️ Edit</button><button class="btn small ghost" data-plan-del="${idx}">🗑️ Remove</button></div></div></li>`;
+    const done = isDone(d, d.stops[idx]);
+    return `<li class="${edited ? 'edited' : ''} ${done ? 'done' : ''}"><time>${done ? '<span class="tickmark">✅</span>' : ''}${time || '•'}</time><div><p>${edited ? '<span class="mytag edtag">✏️ Edited</span> ' : ''}${esc(text)}</p>${extra}<div class="actions plan-acts"><button class="btn small ${done ? 'tickon' : 'ghost'}" data-tick="${idx}">${done ? '✅ Done' : '☐ Tick'}</button><button class="btn small ghost" data-plan-edit="${idx}">✏️ Edit</button><button class="btn small ghost" data-plan-del="${idx}">🗑️ Remove</button></div></div></li>`;
   };
   const removed = effStops(d).filter(x => x.removed);
   view.innerHTML = `<div class="pager">${prev ? `<a href="#day/${prev.date}">‹ ${dayLabel(prev.date)}</a>` : '<span></span>'}<a href="#days">All days</a>${next ? `<a href="#day/${next.date}">${dayLabel(next.date)} ›</a>` : '<span></span>'}</div>
-    <section class="dayhero ${cc(d.city)}"><div class="kicker">${c.flag} ${c.name} · Day ${i + 1} of ${DAYS.length}</div><h2>${dayLabel(d.date, { weekday: 'long', day: 'numeric', month: 'long' })}</h2><p>${esc(titleOf(d))} <button class="linkbtn" data-title-edit title="Rename this day">✏️</button></p></section>
+    <section class="dayhero ${cc(d.city)}"><div class="kicker">${c.flag} ${c.name} · Day ${i + 1} of ${DAYS.length}</div><h2>${dayLabel(d.date, { weekday: 'long', day: 'numeric', month: 'long' })}</h2><p>${esc(titleOf(d))} <button class="linkbtn" data-title-edit title="Rename this day">✏️</button></p>${(() => { const [n, m] = doneCount(d); return `<div class="progress"><span>${n === m && m ? '✅ Day completed' : `✅ ${n} of ${m} done`}</span><button class="linkbtn" data-tick-all>${n === m ? 'Clear ticks' : 'Tick all'}</button></div>`; })()}</section>
     <div class="chips daylinks">${HALAL.some(h => h.city === d.city) ? `<a class="chip" href="#halal/${d.city}">🥙 Halal food in ${c.name}</a>` : ''}${HISTORY.some(h => h.city === d.city) ? `<a class="chip" href="#history/${d.city}">📜 History of ${c.name}</a>` : ''}${deckById[d.city] ? `<a class="chip" href="#cards/${d.city}">🃏 ${c.name} travel cards</a>` : ''}<a class="chip" href="#phrases/${c.country === 'de' ? 'de' : 'nl'}">🗣️ Phrases</a><a class="chip" href="#weather">🌨️ Weather</a></div>
     <ol class="timeline ${cc(d.city)}">${mergedStops(d).map(x => x.mine ? myStopLi(x.s, d.date) : stop(x.s, x.idx, x.edited)).join('')}</ol>
     ${removed.length ? `<details class="card removed"><summary>🗑️ Removed from this day (${removed.length}): tap to restore</summary><ul>${removed.map(x => `<li><span><time>${esc(x.orig[0]) || '•'}</time> ${esc(x.orig[1])}</span><button class="btn small ghost" data-plan-restore="${x.i}">↩︎ Restore</button></li>`).join('')}</ul></details>` : ''}
@@ -302,6 +309,8 @@ function renderDay(date) {
   const again = (focus) => { const y = scrollY; renderDay(date); scrollTo(0, y); if (focus) view.querySelector(focus)?.scrollIntoView({ block: 'center' }); };
   view.querySelector('[data-stop-add]')?.addEventListener('click', () => { planEdit = null; stopEdit = { date, id: null }; again('.mystop-form'); view.querySelector('.mystop-form input[name=time]')?.focus(); });
   view.querySelector('[data-day-share]')?.addEventListener('click', () => shareText('ReisjeWinter2026 — ' + dayLabel(date), dayAsText(d)));
+  view.querySelectorAll('[data-tick]').forEach(b => b.onclick = () => { const s = d.stops[+b.dataset.tick]; setDone(d, s, !isDone(d, s)); again(); });
+  view.querySelector('[data-tick-all]')?.addEventListener('click', () => { const [n, m] = doneCount(d); const v = n !== m; liveStops(d).forEach(x => setDone(d, x.orig, v)); again(); toast(v ? 'Whole day ticked ✅' : 'Ticks cleared'); });
   view.querySelectorAll('[data-plan-edit]').forEach(b => b.onclick = () => { planEdit = { date, idx: +b.dataset.planEdit }; stopEdit = null; again('.planform'); });
   view.querySelectorAll('[data-plan-del]').forEach(b => b.onclick = () => { const s = d.stops[+b.dataset.planDel]; setEdit(date, s, { removed: true }); again(); toast('Removed — restore it at the bottom of the day'); });
   view.querySelectorAll('[data-plan-restore]').forEach(b => b.onclick = () => { setEdit(date, d.stops[+b.dataset.planRestore], null); again(); toast('Stop restored'); });
