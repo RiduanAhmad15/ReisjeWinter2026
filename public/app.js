@@ -206,7 +206,7 @@ const effStops = d => d.stops.map((s, i) => { const e = editOf(d.date, s); retur
 const liveStops = d => effStops(d).filter(x => !x.removed);
 // ticks: a day with done: true in the data starts fully ticked; each stop can be ticked/unticked on this phone
 const doneMap = () => store.get('doneStops', {});
-const isDone = (d, orig) => { const v = (doneMap()[d.date] || {})[pkey(orig)]; return v === undefined ? !!d.done : v; };
+const isDone = (d, orig) => { const v = (doneMap()[d.date] || {})[pkey(orig)]; return v === undefined ? (!!d.done || orig[3] === true) : v; };
 function setDone(d, orig, v) { const all = doneMap(), m = all[d.date] || {}; m[pkey(orig)] = v; all[d.date] = m; store.set('doneStops', all); }
 const doneCount = d => { const live = liveStops(d); return [live.filter(x => isDone(d, x.orig)).length, live.length]; };
 const changedCount = date => Object.keys(planEdits()[date] || {}).length + (dayTitles()[date] ? 1 : 0);

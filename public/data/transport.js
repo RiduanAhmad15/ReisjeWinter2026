@@ -13,7 +13,7 @@ export const LEGS = [
     'S8 (about 40 min) or a Regional-Express (about 30 min). An RMV group day ticket (Gruppentageskarte, up to 5 people) covers the return trip; check the price in the RMV app. Mainz Hbf → cathedral: about 15 min walk or bus.'),
   L('mz-ffm', '2026-12-17', '🚆', 'Mainz', 'Frankfurt', '16:30', '17:10', 'Mainz Hbf', 'Frankfurt Hauptwache',
     'S8 runs straight into the city tunnel: get off at Hauptwache, then walk about 10 minutes to the Römerberg.'),
-  L('ffm-cgn', '2026-12-18', '🚄', 'Frankfurt', 'Cologne', '12:10', '13:30', 'Frankfurt (Main) Hbf', 'Köln Hbf',
+  L('ffm-cgn', '2026-12-18', '🚄', 'Frankfurt', 'Cologne', '12:15', '13:35', 'Frankfurt (Main) Hbf', 'Köln Hbf',
     'ICE; fastest trains take about 1 hour 5 minutes, others longer. Check the DB Navigator app for the platform.'),
   L('cgn-utr', '2026-12-20', '🚄', 'Cologne', 'Utrecht', '10:40', '13:00', 'Köln Hbf', 'Utrecht Centraal',
     'Direct ICE International trains take about 2 hours; otherwise change at Arnhem or Duisburg.'),
