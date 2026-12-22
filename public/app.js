@@ -193,6 +193,24 @@ function dayAsText(d) {
   const items = mergedStops(d).map(x => x.mine ? `${x.time || '•'}  📝 ${x.s.text}${x.s.where ? ' (' + x.s.where + ')' : ''}${x.s.note ? '\n      ' + x.s.note : ''}` : `${x.time || '•'}  ${x.s[1]}`);
   return `🗓️ ${dayLabel(d.date, { weekday: 'long', day: 'numeric', month: 'long' })} · ${cityName(d.city)}\n${titleOf(d)}\n\n${items.join('\n')}${note?.trim() ? '\n\n📝 Notes: ' + note.trim() : ''}${mine.length ? '' : ''}`;
 }
+// ---------- Admin only: WhatsApp summary (point form with emoji) ----------
+// Admin mode is a switch on this phone: tap the version line at the bottom 5 times to turn it on or off.
+const isAdmin = () => !!store.get('admin', false);
+const WA_EMOJI = [[/train|ice\b|→|depart/i, '🚆'], [/taxi/i, '🚕'], [/cable car|seilbahn/i, '🚡'], [/flight|schiphol|airport/i, '✈️'], [/breakfast|coffee|caf[eé]|java|illy/i, '☕'],
+  [/lunch|dinner|frit|bowl|pizza|food/i, '🍽️'], [/christmas market|weihnachtsmarkt|winter wonders|nikolausdorf|markt der engel/i, '🎄'], [/mosque|camii|masjid/i, '🕌'], [/shopping|mall|westfield|tk maxx|haribo|catharijne/i, '🛍️'],
+  [/check (in|out)|hotel|crowne|yooma|back to the/i, '🏨'], [/fortress|festung|burcht|castle/i, '🏰'], [/church|minster|basilica|cathedral|kerk|dom\b/i, '⛪'], [/laundry/i, '🧺'], [/museum|-haus|rathaus|town hall|marktplatz|square|plein/i, '🏛️'], [/welcome|surprise/i, '🎉'],
+  [/walk|explore|visit|town|old town|riverside/i, '🚶'], [/run\b/i, '🏃']];
+const waEmoji = t => (WA_EMOJI.find(([re]) => re.test(t)) || [0, '📍'])[1];
+function waSummary(d) {
+  const lines = mergedStops(d).map(x => {
+    let time = x.mine ? x.time : x.s[0], text = x.mine ? x.s.text : x.s[1], seen = '';
+    const m = text.match(/\s*\(maybe passed:?\s*([^)]*)\)/i); if (m) { seen = m[1].trim(); text = text.replace(m[0], ''); }
+    const lead = /^\p{Extended_Pictographic}/u.test(text) ? '' : waEmoji(text) + ' ';
+    return `${lead}${time ? '*' + time + '* ' : ''}${text.trim()}${seen ? `\n    👀 _${seen}_` : ''}`;
+  });
+  const note = dayNotes()[d.date];
+  return `🗓️ *${dayLabel(d.date, { weekday: 'short', day: 'numeric', month: 'short' })} · ${cityName(d.city)}* ${CITIES[d.city]?.flag || ''}\n_${titleOf(d)}_\n\n${lines.join('\n')}${note?.trim() ? '\n\n📝 ' + note.trim() : ''}\n\n❄️ ReisjeWinter2026`;
+}
 // ---------- Plan edits (saved on this phone): change, remove or restore any planned stop; rename a day ----------
 // planEdits: { 'YYYY-MM-DD': { 'origTime|origText': { time, text } | { removed: true } } }   dayTitles: { 'YYYY-MM-DD': 'title' }
 const planEdits = () => store.get('planEdits', {});
@@ -300,7 +318,7 @@ function renderDay(date) {
     ${removed.length ? `<details class="card removed"><summary>🗑️ Removed from this day (${removed.length}): tap to restore</summary><ul>${removed.map(x => `<li><span><time>${esc(x.orig[0]) || '•'}</time> ${esc(x.orig[1])}</span><button class="btn small ghost" data-plan-restore="${x.i}">↩︎ Restore</button></li>`).join('')}</ul></details>` : ''}
     ${changedCount(d.date) ? `<p class="muted small">✏️ You changed this day’s plan on this phone. <button class="linkbtn" data-plan-reset>Reset the whole day to the original plan</button></p>` : ''}
     ${stopEdit && stopEdit.date === d.date ? stopForm(d.date, stopEdit.id ? myFor(d.date).find(x => x.id === stopEdit.id) : { id: '', time: '', text: stopEdit.text || '', where: '', note: '', place: stopEdit.place || '' }, d.city)
-      : `<div class="actions mine-actions"><button class="btn" data-stop-add>➕ Add my stop</button><button class="btn ghost" data-day-share>📤 Share this day</button></div>`}
+      : `<div class="actions mine-actions"><button class="btn" data-stop-add>➕ Add my stop</button><button class="btn ghost" data-day-share>📤 Share this day</button>${isAdmin() ? '<button class="btn ghost" data-day-wa>💬 Copy WhatsApp summary</button>' : ''}</div>`}
     <div class="card note daynote"><label>📝 My notes for ${dayLabel(d.date)}<textarea data-day-note rows="3" placeholder="Anything for this day: bookings, ideas, what we loved…">${esc(dayNotes()[d.date] || '')}</textarea></label><small class="muted">Saved on this phone as you type.</small></div>
     ${walksFor(d.date).length ? `<h3 class="sec">🚶 Walking route${walksFor(d.date).length > 1 ? 's' : ''} for today</h3>${walksFor(d.date).map(w => walkCard(w)).join('')}` : ''}
     ${st ? `<h3 class="sec">🛏️ Sleeping tonight</h3>${stayCard(st, { compact: true })}` : ''}
@@ -309,6 +327,7 @@ function renderDay(date) {
   const again = (focus) => { const y = scrollY; renderDay(date); scrollTo(0, y); if (focus) view.querySelector(focus)?.scrollIntoView({ block: 'center' }); };
   view.querySelector('[data-stop-add]')?.addEventListener('click', () => { planEdit = null; stopEdit = { date, id: null }; again('.mystop-form'); view.querySelector('.mystop-form input[name=time]')?.focus(); });
   view.querySelector('[data-day-share]')?.addEventListener('click', () => shareText('ReisjeWinter2026 — ' + dayLabel(date), dayAsText(d)));
+  view.querySelector('[data-day-wa]')?.addEventListener('click', async () => { const t = waSummary(d); try { await navigator.clipboard.writeText(t); toast('Copied — paste it in WhatsApp'); } catch { prompt('Copy this summary', t); } });
   view.querySelectorAll('[data-tick]').forEach(b => b.onclick = () => { const s = d.stops[+b.dataset.tick]; setDone(d, s, !isDone(d, s)); again(); });
   view.querySelector('[data-tick-all]')?.addEventListener('click', () => { const [n, m] = doneCount(d); const v = n !== m; liveStops(d).forEach(x => setDone(d, x.orig, v)); again(); toast(v ? 'Whole day ticked ✅' : 'Ticks cleared'); });
   view.querySelectorAll('[data-plan-edit]').forEach(b => b.onclick = () => { planEdit = { date, idx: +b.dataset.planEdit }; stopEdit = null; again('.planform'); });
@@ -720,6 +739,7 @@ function route() {
   if (tab !== 'days' && !arg) scrollTo(0, 0); else scrollTo(0, 0);
   todayChip();
 }
+{ let taps = 0, tt; document.querySelector('.foot')?.addEventListener('click', () => { clearTimeout(tt); tt = setTimeout(() => taps = 0, 1500); if (++taps < 5) return; taps = 0; const v = !isAdmin(); store.set('admin', v); toast(v ? '🔑 Admin mode on' : 'Admin mode off'); route(); }); }
 addEventListener('hashchange', route);
 route();
 // Prefetch: weather for the 10 guide cities (refreshed hourly) and keep the app files for offline use.
