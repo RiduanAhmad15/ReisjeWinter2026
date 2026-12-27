@@ -288,3 +288,22 @@ main>.small a,main>p a{color:var(--ln)}
 .btn.small.tickon{background:#2e9d55;color:#fff;border-color:#2e9d55}
 .donechip{background:#dff3e5;color:#1d6b39;margin-left:4px}
 .dayhero .progress{display:flex;gap:10px;align-items:center;margin-top:6px;font-size:.85rem;font-weight:600}
+
+/* ---------- Story tab: old travel-poster look ---------- */
+.story-hero{background:#f2e4c4;border:3px solid #2e2418;outline:1.5px solid #f2e4c4;outline-offset:-8px;border-radius:6px;padding:20px 18px 16px;margin:4px 0 16px;text-align:center;color:#2e2418;box-shadow:0 6px 18px #2e241826;background-image:radial-gradient(#2e241814 1px,transparent 1.2px);background-size:6px 6px}
+.story-hero .sh-kick{font:700 .7rem Fraunces,Georgia,serif;letter-spacing:.3em;color:#b4532a;text-transform:uppercase}
+.story-hero h2{font-family:Fraunces,Georgia,serif;font-size:1.5rem;color:#2e2418;margin:6px 0}
+.story-hero p{font-family:Georgia,serif;font-style:italic;color:#4a3b28;margin:0 auto 12px;max-width:520px}
+.sh-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;border-top:1.5px dashed #2e241866;padding-top:10px}
+.sh-stats span{font-size:.66rem;text-transform:uppercase;letter-spacing:.08em;color:#6b5a40}.sh-stats b{display:block;font:700 1.35rem Fraunces,serif;color:#9e3b2c}
+.story-ch{background:#fbf3dd;border:2px solid #2e2418;border-radius:6px;margin:0 0 16px;overflow:hidden;box-shadow:0 5px 16px #2e24181f;color:#2e2418}
+.story-ch .sc-art{border-bottom:2px solid #2e2418;line-height:0;background:#f2e4c4}
+.story-art{display:block;width:100%;height:auto}
+.story-ch .sc-body{padding:12px 16px 14px}
+.sc-num{font:700 .7rem Fraunces,Georgia,serif;letter-spacing:.14em;text-transform:uppercase;color:#b4532a}
+.story-ch h3{font-family:Fraunces,Georgia,serif;font-size:1.18rem;color:#2e2418;margin:4px 0 8px}
+.story-ch p{font-family:Georgia,'Times New Roman',serif;font-size:.96rem;line-height:1.62;margin:0 0 9px;color:#3a2e1f}
+.story-ch p.drop::first-letter{float:left;font:700 2.6rem/0.9 Fraunces,Georgia,serif;color:#9e3b2c;padding:4px 6px 0 0}
+.sc-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.sc-links a{font-size:.74rem;font-weight:600;color:#2f6464;background:#f2e4c4;border:1px solid #2e241855;border-radius:999px;padding:3px 9px;text-decoration:none}
+.story-ch.next p{font-style:italic;font-size:.86rem}
+.story-end{text-align:center;font:700 1.1rem Fraunces,serif;color:#9e3b2c;margin:20px 0}

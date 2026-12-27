@@ -9,6 +9,8 @@ import { HALAL, HALAL_TIPS } from './data/halal.js';
 import { GUIDES, GUIDE_ORDER } from './data/guides.js';
 import { DECKS, COUNTRIES } from './data/cards.js';
 import { PHRASES, TOPICS } from './data/phrases.js';
+import { STORY_INTRO, CHAPTERS } from './data/story.js';
+import { storyArt, STORY_DEFS } from './story-art.js';
 
 const view = document.getElementById('view');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -477,6 +479,20 @@ async function renderWeather(refresh = false) {
 }
 
 // ---------- History ----------
+// ---------- Story: the journey so far, illustrated like an old travel poster ----------
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI'];
+const dayIsDone = date => { const d = DAYS.find(x => x.date === date); if (!d) return false; const [n, m] = doneCount(d); return !!d.done || (m > 0 && n === m); };
+function renderStory() {
+  const told = CHAPTERS.filter(c => c.dates.length && c.dates.every(dayIsDone));
+  const doneDays = DAYS.filter(d => dayIsDone(d.date)), left = DAYS.filter(d => !dayIsDone(d.date));
+  const towns = new Set(told.flatMap(c => c.towns || []));
+  const span = ds => { const a = dayLabel(ds[0], { day: 'numeric', month: 'short' }); return ds.length > 1 ? `${a} – ${dayLabel(ds[ds.length - 1], { day: 'numeric', month: 'short' })}` : dayLabel(ds[0], { weekday: 'long', day: 'numeric', month: 'long' }); };
+  view.innerHTML = `${STORY_DEFS}<section class="story-hero"><div class="sh-kick">✦ Volume One ✦</div><h2>${esc(STORY_INTRO.title)}</h2><p>${esc(STORY_INTRO.lead)}</p>
+    <div class="sh-stats"><span><b>${doneDays.length}</b>days told</span><span><b>${told.length}</b>chapters</span><span><b>${towns.size}</b>towns</span><span><b>${left.length}</b>days to go</span></div></section>
+    ${told.map((c, i) => `<article class="story-ch"><div class="sc-art">${storyArt(c.scene, c.title)}</div><div class="sc-body"><div class="sc-num">Chapter ${ROMAN[i] || i + 1} · ${span(c.dates)}</div><h3>${esc(c.title)}</h3>${c.text.map((t, j) => `<p${j === 0 ? ' class="drop"' : ''}>${esc(t)}</p>`).join('')}
+      <div class="sc-links">${c.dates.map(d => `<a href="#day/${d}">🗓️ ${dayLabel(d)}</a>`).join('')}</div></div></article>`).join('')}
+    ${left.length ? `<article class="story-ch next"><div class="sc-art">${storyArt('next', 'Chapters still to come')}</div><div class="sc-body"><div class="sc-num">To be continued…</div><h3>The pages still to be written</h3><p>${left.map(d => `${dayLabel(d.date)}: ${esc(titleOf(d))}`).join(' · ')}</p></div></article>` : `<p class="story-end">~ The End ~</p>`}`;
+}
 function renderHistory(city) {
   if (city) {
     const h = HISTORY.find(x => x.city === city); if (!h) return renderHistory();
@@ -733,9 +749,9 @@ function toast(msg) { const t = document.createElement('div'); t.className = 'to
 
 function route() {
   const [tab, arg] = (location.hash.slice(1) || 'days').split('/');
-  const nav = { days: 'days', day: 'days', places: 'places', place: 'places', stay: 'stay', transport: 'transport', winter: 'weather', weather: 'weather', walks: 'walks', history: 'history', halal: 'halal', guides: 'places', guide: 'places', photos: 'places', cards: 'places', phrases: 'places' }[tab] || 'days';
+  const nav = { story: 'story', days: 'days', day: 'days', places: 'places', place: 'places', stay: 'stay', transport: 'transport', winter: 'weather', weather: 'weather', walks: 'walks', history: 'history', halal: 'halal', guides: 'places', guide: 'places', photos: 'places', cards: 'places', phrases: 'places' }[tab] || 'days';
   document.querySelectorAll('.tabs a').forEach(a => a.classList.toggle('on', a.dataset.tab === nav));
-  ({ day: () => renderDay(arg), places: renderPlaces, place: () => renderPlace(arg), stay: () => renderStay(arg), transport: () => renderTransport(arg), winter: () => renderWeather(), weather: () => renderWeather(), walks: () => renderWalks(arg), history: () => renderHistory(arg), halal: () => renderHalal(arg), guides: renderGuides, guide: () => renderGuide(arg), photos: () => renderPhotos(arg, location.hash.split('/')[2]), cards: () => renderCards(arg), phrases: () => renderPhrases(arg) }[tab] || renderDays)();
+  ({ story: renderStory, day: () => renderDay(arg), places: renderPlaces, place: () => renderPlace(arg), stay: () => renderStay(arg), transport: () => renderTransport(arg), winter: () => renderWeather(), weather: () => renderWeather(), walks: () => renderWalks(arg), history: () => renderHistory(arg), halal: () => renderHalal(arg), guides: renderGuides, guide: () => renderGuide(arg), photos: () => renderPhotos(arg, location.hash.split('/')[2]), cards: () => renderCards(arg), phrases: () => renderPhrases(arg) }[tab] || renderDays)();
   if (tab !== 'days' && !arg) scrollTo(0, 0); else scrollTo(0, 0);
   todayChip();
 }
