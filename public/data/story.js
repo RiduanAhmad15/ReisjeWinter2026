@@ -55,5 +55,10 @@ export const CHAPTERS = [
     text: [
       'After breakfast and a last morning walk through Groningen, we checked out at eleven and broke the journey south at Zwolle. There we explored the old Hanseatic town and had lunch at House of Kopi, a taste of Indonesia.',
       'By half past four we were back at De Vink in Leiden, and by half past six we had checked in at nhow RAI in Amsterdam for the final chapter.'
+    ] },
+  { towns: ['Amsterdam', 'Zandvoort'], scene: 'zandvoort', dates: ['2026-12-28'], title: 'Sea Wind, a Silent Circuit & the Lights of Museumplein',
+    text: [
+      'After breakfast at Doner Company we took the train to Zandvoort and walked the beach in a cold, fierce North Sea wind. Behind the dunes lay Circuit Zandvoort, home of the Dutch Grand Prix, quiet now after its final Formula 1 race that August.',
+      'Back in the city there was halal pizza at Centraal, then a visit to the Johan Cruijff ArenA and its gift shops. After dinner at Eazie and coffee at Lebkov & Sons we went back to Museumplein for the Moco garden and the ice rink, and the night ended at the RAI winter festival, right by our hotel.'
     ] }
 ];

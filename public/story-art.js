@@ -99,6 +99,14 @@ const SCENES = {
     ground(150, K.paper2) + `<rect y="150" width="360" height="60" fill="url(#rwDots)"/>` + stall(30, 175, K.teal) + stall(290, 175, K.red) + plane(160, 30, 0.6) + snowfall(24, 33) + banner('GRONINGEN  ·  WINTERSTAD  ·  FORUM', K.navy) + frame,
   zwolle: () => sky(K.paper2, K.cream, 'k') + sun(290, 52, 18, K.rust) + gate(140, 140) + tower(60, 140, 22, 96, K.paper2, 'onion') + row(230, 140, [[24, 40, K.red], [22, 46, K.paper2], [24, 38, K.mustard]]) +
     ground(140, K.moss) + train(20, 176, K.mustard) + banner('ZWOLLE  ·  LEIDEN  ·  AMSTERDAM RAI', K.rust) + frame,
+  zandvoort: () => sky(K.sea, K.paper2, 'l') + sun(300, 44, 15, K.cream) +
+    [0, 1, 2, 3, 4].map(i => `<path d="M${20 + i * 60} ${30 + i * 9} q20 -6 40 0 t40 0" fill="none" stroke="${K.cream}" stroke-width="2" stroke-linecap="round" opacity=".8"/>`).join('') +
+    `<rect y="128" width="360" height="82" fill="${K.teal}"/><line x1="0" y1="128" x2="360" y2="128" stroke="${K.ink}" stroke-width="1.6"/>${[0, 1, 2].map(i => `<path d="M${-10 + i * 20} ${138 + i * 12} q20 -8 40 0 t40 0 t40 0 t40 0" fill="none" stroke="${K.cream}" stroke-width="1.6"/>`).join('')}` +
+    hills(176, 16, K.mustard, 52) + `<path d="M150 210 Q190 120 360 128 V210Z" fill="${K.moss}" ${o}/>` +
+    `<path d="M170 210 Q205 140 360 146" fill="none" stroke="${K.ink}" stroke-width="13"/><path d="M170 210 Q205 140 360 146" fill="none" stroke="${K.navy}" stroke-width="10"/><path d="M164 208 Q199 136 360 139" fill="none" stroke="${K.red}" stroke-width="3" stroke-dasharray="6 6"/><path d="M164 208 Q199 136 360 139" fill="none" stroke="${K.cream}" stroke-width="3" stroke-dasharray="6 6" stroke-dashoffset="6"/>` +
+    `<rect x="250" y="96" width="90" height="30" fill="${K.paper2}" ${o}/><path d="M246 96 h98 l-8 -12 h-82Z" fill="${K.rust}" ${o}/>${[0, 1, 2, 3, 4, 5, 6].map(i => `<line x1="${256 + i * 12}" y1="102" x2="${256 + i * 12}" y2="122" stroke="${K.ink}" stroke-width="1" opacity=".5"/>`).join('')}` +
+    `<line x1="220" y1="140" x2="220" y2="96" stroke="${K.ink}" stroke-width="2"/><g transform="translate(220 96)">${[0, 1, 2, 3].map(r => [0, 1, 2, 3, 4].map(c => `<rect x="${c * 5}" y="${r * 5}" width="5" height="5" fill="${(r + c) % 2 ? K.cream : K.ink}"/>`).join('')).join('')}<rect width="25" height="20" fill="none" stroke="${K.ink}" stroke-width="1.2"/></g>` +
+    `<line x1="40" y1="172" x2="40" y2="122" stroke="${K.ink}" stroke-width="2"/><path d="M40 122 l30 6 l-30 8Z" fill="${K.rust}" ${o}/>` + banner('ZANDVOORT  ·  ARENA  ·  MUSEUMPLEIN', K.navy) + frame,
   next: () => sky(K.cream, K.paper2, 'z') + sun(180, 112, 30, K.mustard) + hills(150, 18, K.moss, 41) + `<path d="M40 200 Q180 120 320 200" fill="none" stroke="${K.ink}" stroke-width="2" stroke-dasharray="6 6"/>` + plane(220, 50, 0.9) + banner('CHAPTERS STILL TO COME', K.teal) + frame
 };
 
