@@ -60,5 +60,15 @@ export const CHAPTERS = [
     text: [
       'After breakfast at Doner Company we took the train to Zandvoort and walked the beach in a cold, fierce North Sea wind. Behind the dunes lay Circuit Zandvoort, home of the Dutch Grand Prix, quiet now after its final Formula 1 race that August.',
       'Back in the city there was halal pizza at Centraal, then a visit to the Johan Cruijff ArenA and its gift shops. After dinner at Eazie and coffee at Lebkov & Sons we went back to Museumplein for the Moco garden and the ice rink, and the night ended at the RAI winter festival, right by our hotel.'
+    ] },
+  { towns: ['Amsterdam', 'Schiphol'], scene: 'books', dates: ['2026-12-29'], title: 'Two Farewells & a Hunt for Books',
+    text: [
+      'The day began with a goodbye at Schiphol. Our eldest, who had lived here for five months on exchange, flew home first. Then we took the train to the Bloemenmarkt on the Singel. It was open, but winter had left it short of flowers and the shops were still shut, so we found coffee and went hunting for bookshops. The Dutch books were decorated to another level, far beyond their English editions. At Van Stapele there was no queue for once, and the kids loved the cookies.',
+      'After a rest at lunch, Poyito served some of the best chicken of the trip, in portions far too big for the three of us left. A quick metro ride took us into town for souvenirs: HEMA, pindakaas and the Gen Z stores. In the evening we went back to Schiphol to see our second daughter off on her late flight home via Doha, then had a quiet café supper at nhow and an early night.'
+    ] },
+  { towns: ['Amsterdam', 'Schiphol'], scene: 'rain', dates: ['2026-12-30'], title: 'Rain, a Ship’s Graveyard & the Last Bookmark',
+    text: [
+      'Our last morning greeted us with heavy rain. We checked out early, ran for the train and arrived at Schiphol drenched. On the way I read one of the five books bought on this trip, a family tradition, and learned that Schiphol may mean “ship hole”, from the ships said to have been lost here when this land was still a great lake.',
+      'There was time for last-minute shopping, more pindakaas and some bookmarks to keep the stories in. And so, fifteen days after it began, our winter journey across Europe came to an end.'
     ] }
 ];
