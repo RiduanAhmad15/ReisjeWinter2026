@@ -207,7 +207,8 @@ export const DAYS = [
     ['', 'Train to Schiphol (reading one of the 5 books bought on this trip, a family tradition)', 'leg:ams-sch-30'],
     ['', 'Last-minute shopping: more pindakaas and some bookmarks', null],
     ['', 'Depart for Singapore', 'leg:flight-home']]},
-  { date: '2026-12-31', city: 'singapore', title: 'Home', stay: null, stops: [
-    ['', 'Arrive Singapore', null],
+  { date: '2026-12-31', city: 'singapore', title: 'Home: an early, bumpy landing in Singapore', stay: null, done: true, stops: [
+    ['', 'Turbulent flight, but we enjoyed the last leg; many fellow passengers also coming home', null],
+    ['05:30', '🇸🇬 Landed in Singapore about 30 min early, before 6 am', null],
     ['', 'Rest & recover', null]] }
 ];

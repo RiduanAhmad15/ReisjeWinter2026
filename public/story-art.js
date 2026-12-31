@@ -119,6 +119,11 @@ const SCENES = {
     `<g transform="translate(200 150)"><path d="M0 18 Q20 8 40 14 Q60 8 80 18 V24 Q60 14 40 20 Q20 14 0 24Z" fill="${K.cream}" ${o}/><line x1="40" y1="14" x2="40" y2="20" stroke="${K.ink}"/><rect x="52" y="2" width="5" height="14" fill="${K.red}"/></g>` +
     (() => { const r = rng(61); return Array.from({ length: 70 }, () => { const x = r() * 380, y = r() * 200; return `<line x1="${x.toFixed(0)}" y1="${y.toFixed(0)}" x2="${(x - 6).toFixed(0)}" y2="${(y + 14).toFixed(0)}" stroke="${K.cream}" stroke-width="1.2" opacity=".7"/>`; }).join(''); })() +
     banner('AMSTERDAM RAI  ·  SCHIPHOL  ·  HOME', K.rust) + frame,
+  home: () => sky(K.dusk, K.mustard, 'o') + sun(180, 150, 34, K.cream) + [0, 1, 2].map(i => `<path d="M${30 + i * 90} ${40 + i * 14} q15 -8 30 0 t30 0" fill="none" stroke="${K.cream}" stroke-width="1.6" opacity=".8"/>`).join('') +
+    plane(120, 58, 1) + `<path d="M190 52 l6 -4 m-2 10 l7 0 m-5 8 l6 4" stroke="${K.ink}" stroke-width="1.4"/>` +
+    tower(40, 160, 16, 70, K.navy, 'flat') + tower(60, 160, 20, 92, K.teal, 'flat') + tower(84, 160, 14, 60, K.navy, 'flat') +
+    `<g>${[0, 1, 2].map(i => `<rect x="${230 + i * 30}" y="96" width="18" height="64" fill="${K.paper2}" ${o}/>`).join('')}<path d="M222 92 h112 q6 0 6 4 h-124 q0 -4 6 -4Z" fill="${K.teal}" ${o}/></g>` +
+    tree(140, 160, 34) + tree(190, 160, 30) + water(160, K.sea) + banner('HOME  ·  SINGAPORE  ·  THE END', K.red) + frame,
   next: () => sky(K.cream, K.paper2, 'z') + sun(180, 112, 30, K.mustard) + hills(150, 18, K.moss, 41) + `<path d="M40 200 Q180 120 320 200" fill="none" stroke="${K.ink}" stroke-width="2" stroke-dasharray="6 6"/>` + plane(220, 50, 0.9) + banner('CHAPTERS STILL TO COME', K.teal) + frame
 };
 

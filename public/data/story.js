@@ -70,5 +70,10 @@ export const CHAPTERS = [
     text: [
       'Our last morning greeted us with heavy rain. We checked out early, ran for the train and arrived at Schiphol drenched. On the way I read one of the five books bought on this trip, a family tradition, and learned that Schiphol may mean “ship hole”, from the ships said to have been lost here when this land was still a great lake.',
       'There was time for last-minute shopping, more pindakaas and some bookmarks to keep the stories in. And so, fifteen days after it began, our winter journey across Europe came to an end.'
+    ] },
+  { towns: ['Singapore'], scene: 'home', dates: ['2026-12-31'], title: 'Homeward, Through the Bumps',
+    text: [
+      'The last leg was a bumpy one, with turbulence much of the way, but we enjoyed it all the same. Around us were many fellow passengers who were also coming home for the new year.',
+      'We touched down in Singapore half an hour early, before six in the morning, into the warm air of home on the last day of the year. Fifteen days, four countries, two farewells, five new books and more trains than we could count: the winter tale was complete.'
     ] }
 ];
